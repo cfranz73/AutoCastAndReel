@@ -1,10 +1,11 @@
-"""The ttkbootstrap window: a Setup tab and a Fish tab over one Presenter."""
+"""The ttkbootstrap window: Setup, Fish and Console tabs over one Presenter."""
 
 from __future__ import annotations
 
 import gc
 
 from wowfish import __version__
+from wowfish.gui.console_page import ConsolePage
 from wowfish.gui.fish_page import FishPage
 from wowfish.gui.presenter import Presenter
 from wowfish.gui.setup_page import SetupPage
@@ -19,14 +20,16 @@ class App:
 
         self.p = presenter or Presenter()
         self.root = tb.Window(
-            themename="bootstrap-dark", title=f"wowfish {__version__}", minsize=(900, 760)
+            themename="bootstrap-dark", title=f"AutoCastAndReel {__version__}", minsize=(900, 760)
         )
         nb = tb.Notebook(self.root)
         nb.pack(fill="both", expand=True, padx=8, pady=8)
         self.setup = SetupPage(nb, self.p)
         self.fish = FishPage(nb, self.p)
+        self.console = ConsolePage(nb, self.p)
         nb.add(self.setup.frame, text="Setup")
         nb.add(self.fish.frame, text="Fish")
+        nb.add(self.console.frame, text="Console")
         if not self.p.prerequisites():
             nb.select(1)
         # Open larger than the least the widgets ask for, so the game view has room. Sizes are
@@ -42,6 +45,7 @@ class App:
     def tick(self) -> None:
         view = self.p.poll()
         self.fish.render(view)
+        self.console.render(view)
 
     def _tick(self) -> None:
         try:
@@ -69,7 +73,7 @@ class App:
             self._after = None
         self.p.shutdown()
         self.root.destroy()
-        self.setup = self.fish = None  # type: ignore[assignment]
+        self.setup = self.fish = self.console = None  # type: ignore[assignment]
         self.root = None  # type: ignore[assignment]
         gc.collect()
 

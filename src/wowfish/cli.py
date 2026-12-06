@@ -22,7 +22,7 @@ app = typer.Typer(
 
 def _version_callback(value: bool) -> None:
     if value:
-        typer.echo(f"wowfish {__version__}")
+        typer.echo(f"AutoCastAndReel {__version__}")
         raise typer.Exit()
 
 

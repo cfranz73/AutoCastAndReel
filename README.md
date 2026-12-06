@@ -1,9 +1,9 @@
 <div align="center">
 
 <img src="/assets/cover-photo.jpg" alt="AI-generated photo of a bot fishing" width="360" />
-<h1>WoW Fishing Forever</h1>
+<h1>AutoCastAndReel 1.0</h1>
 
-<p><strong>A fishing bot for WoW</strong></p>
+<p><strong>AutoCastAndReel: a fishing bot for WoW</strong></p>
 
 
 <p>
@@ -25,7 +25,7 @@
 </p>
 </div>
 
-A fishing bot for **World of Warcraft: Forever**, successor to the 2019
+AutoCastAndReel is a fishing bot for **World of Warcraft: Forever**, successor to the 2019
 [wow-fishing-bot](https://github.com/rsamf/wow-fishing-forever/tree/60d0710), now with many improvements, so you can now fish *forever*. It watches the
 game window for the built-in interact icon over your bobber, listens to the game's own splash
 sound for the bite, and presses your Interact key.

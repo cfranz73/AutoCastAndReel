@@ -50,7 +50,7 @@ def probe_system() -> ProbeResult:
     detail = (
         f"{platform.system()} {platform.machine()}, "
         f"Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}, "
-        f"wowfish {__version__}, log {paths.log_file()}"
+        f"AutoCastAndReel {__version__}, log {paths.log_file()}"
     )
     return ProbeResult("system", "ok", detail)
 
