@@ -1,0 +1,115 @@
+"""Fish tab: Start/Stop with the cast, catch, miss and bite counts beside them, the state and the
+last thing the bot did, the live picture of the game with the search zone on it, and the Scores
+graph (the clip scores of the current cast). The full status block and the event log live on the
+Console tab, so the picture gets the whole width."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from autocastandreel.gui.live_picture import WIDTH, LivePicture
+from autocastandreel.gui.presenter import Presenter, View
+from autocastandreel.gui.score_graph import ScoreGraph
+from autocastandreel.gui.window_picker import pick_window
+
+ZONE_NOTE = (
+    "Ensure that the gear icon is positioned inside the yellow zone by looking at the water "
+    "where the bobber will land, and then, don't move your camera. Shrinking the icon detection "
+    "zone finds the gear faster. You can shrink it by dragging the corners."
+)
+
+PICTURE_SHARE, SCORES_SHARE = 2, 1  # how extra height is split: picture, scores graph
+STATUS_CHARS = 30  # the note asks for a fixed width, so a long note never widens the window
+# The stats line is "casts N, catches N, misses N, bites N, mm:ss" (events.Stats.as_line).
+STATS_RE = re.compile(r"casts (\d+), catches (\d+), misses (\d+), bites (\d+), (\d+:\d+)")
+COUNTERS = ("Casts", "Catches", "Missed", "Bites", "Time")
+
+
+class FishPage:
+    def __init__(self, parent: Any, presenter: Presenter) -> None:
+        import ttkbootstrap as tb
+
+        self.p = presenter
+        self.frame = tb.Frame(parent, padding=10)
+        # One column that widens with the window: Start/Stop, the game's picture, its note, the
+        # Scores graph; extra height is split PICTURE_SHARE : SCORES_SHARE.
+        left = self.frame
+        left.columnconfigure(0, weight=1)
+        left.rowconfigure(2, weight=PICTURE_SHARE)
+        left.rowconfigure(4, weight=SCORES_SHARE)
+        # Top bar: Start/Stop on the left, the counters centred, a "can't start" message right.
+        top = tb.Frame(left)
+        top.grid(row=0, column=0, sticky="ew", pady=(0, 4))
+        top.columnconfigure(1, weight=1)
+        buttons = tb.Frame(top)
+        buttons.grid(row=0, column=0, sticky="w")
+        self.start = tb.Button(
+            buttons, text="Start", command=self._start, bootstyle="success", width=10
+        )
+        self.start.pack(side="left")
+        self.stop = tb.Button(
+            buttons, text="Stop", command=self.p.stop, bootstyle="danger", width=10,
+            state="disabled",
+        )  # fmt: skip
+        self.stop.pack(side="left", padx=6)
+        counters = tb.Frame(top)
+        counters.grid(row=0, column=1)  # no sticky: centred in the free space
+        self.counters: dict[str, Any] = {}
+        for name in COUNTERS:
+            zero = "00:00" if name == "Time" else "0"
+            label = tb.Label(counters, text=f"{name}: {zero}", font=("TkDefaultFont", 11, "bold"))
+            label.pack(side="left", padx=10)
+            self.counters[name] = label
+        self.blockers = tb.Label(top, text="", bootstyle="warning")
+        self.blockers.grid(row=0, column=2, sticky="e", padx=(6, 0))
+        # Second bar: the state badge and what the bot just did (also on the Console tab).
+        status = tb.Frame(left)
+        status.grid(row=1, column=0, sticky="ew", pady=(0, 8))
+        status.columnconfigure(1, weight=1)
+        self.state = tb.Label(status, text="IDLE", bootstyle="@secondary", padding=(8, 2))
+        self.state.grid(row=0, column=0, sticky="w")
+        self.did = tb.Label(
+            status, text="", font=("TkDefaultFont", 13, "bold"), justify="left",
+            width=STATUS_CHARS,
+        )  # fmt: skip
+        self.did.grid(row=0, column=1, sticky="ew", padx=(10, 0))
+        status.bind("<Configure>", lambda e: self.did.configure(wraplength=max(e.width - 120, 100)))
+        self.picture = LivePicture(left, self.p.set_zone, self.p.zone)
+        self.picture.canvas.grid(row=2, column=0, sticky="nsew")
+        # The note wraps at the page's width, whatever the window's size. It asks for little
+        # width itself, so a long note never widens the window.
+        note = tb.Label(
+            left, text=ZONE_NOTE, bootstyle="warning", anchor="center", justify="center",
+            width=STATUS_CHARS, wraplength=WIDTH,
+        )  # fmt: skip
+        note.grid(row=3, column=0, sticky="ew", pady=(4, 8))
+        left.bind("<Configure>", lambda e: note.configure(wraplength=max(e.width - 4, 100)))
+        self.graph = ScoreGraph(left)
+        self.graph.canvas.grid(row=4, column=0, sticky="nsew")
+
+    def _start(self) -> None:
+        reasons = self.p.prerequisites(request=True)
+        if reasons:
+            self.blockers.configure(text="; ".join(reasons))
+            return
+        self.blockers.configure(text="")
+        pick_window(self.frame, self._start_with)
+
+    def _start_with(self, window: Any) -> None:
+        if window is None:
+            self.blockers.configure(text="No window picked")
+            return
+        self.p.start(window)
+
+    def render(self, view: View) -> None:
+        self.state.configure(text=view.state)
+        self.did.configure(text=f"Did: {view.did}")
+        m = STATS_RE.search(view.stats)
+        if m:
+            for name, value in zip(COUNTERS, m.groups()):
+                self.counters[name].configure(text=f"{name}: {value}")
+        self.start.configure(state="disabled" if view.running else "normal")
+        self.stop.configure(state="normal" if view.running else "disabled")
+        self.picture.show(view.preview, view.running)
+        self.graph.show(view.trace, self.p.cfg.run.cast_timeout_s)

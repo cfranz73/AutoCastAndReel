@@ -10,7 +10,7 @@ body:
       options:
         - label: "I searched the open and closed issues, and this has not been asked for"
           required: true
-        - label: "I understand that it works by looking at the screen, listening to the game and pressing keys (wowfish does not read memory, inject code, or use an addon)"
+        - label: "I understand that it works by looking at the screen, listening to the game and pressing keys (AutoCastAndReel does not read memory, inject code, or use an addon)"
           required: true
   - type: textarea
     id: problem
@@ -22,8 +22,8 @@ body:
   - type: textarea
     id: proposal
     attributes:
-      label: What should wowfish do?
-      description: How it would behave, and where it would show up (Setup tab, Fish tab, config file, `wowfish run`).
+      label: What should AutoCastAndReel do?
+      description: How it would behave, and where it would show up (Setup tab, Fish tab, config file, `AutoCastAndReel run`).
     validations:
       required: true
   - type: textarea

@@ -45,7 +45,7 @@ sound for the bite, and presses your Interact key.
 
 > [!CAUTION]
 > Blizzard uses Warden, an anti-cheat program running alonside World of Warcraft. Warden is known
-> to scan for open window titles or process names. They can discover this project and ban "wowfish*".
+> to scan for open window titles or process names. They can discover this project and ban "AutoCastAndReel*".
 > Thus, it is recommended that you clone, rename the window title and process, and run the python, itself.
 
 Grab the file for your OS from the
@@ -53,17 +53,17 @@ Grab the file for your OS from the
 
 | OS | file |
 |---|---|
-| Windows 10/11 (x86_64) | `wowfish-<version>-windows-x86_64.exe` |
-| macOS (Apple Silicon) | `wowfish-<version>-macos-arm64` |
-| Linux (x86_64) | `wowfish-<version>-linux-x86_64` |
+| Windows 10/11 (x86_64) | `AutoCastAndReel-<version>-windows-x86_64.exe` |
+| macOS (Apple Silicon) | `AutoCastAndReel-<version>-macos-arm64` |
+| Linux (x86_64) | `AutoCastAndReel-<version>-linux-x86_64` |
 
 The executables are not code-signed, so the first launch needs one extra step:
 
 - **Windows:** SmartScreen shows "Windows protected your PC". Click *More info*, then
   *Run anyway*.
-- **macOS:** Gatekeeper blocks it. Run `xattr -d com.apple.quarantine wowfish-*` in Terminal
-  once, and `chmod +x wowfish-*` if needed. Intel Macs: use the developer install below.
-- **Linux:** `chmod +x wowfish-*`.
+- **macOS:** Gatekeeper blocks it. Run `xattr -d com.apple.quarantine AutoCastAndReel-*` in Terminal
+  once, and `chmod +x AutoCastAndReel-*` if needed. Intel Macs: use the developer install below.
+- **Linux:** `chmod +x AutoCastAndReel-*`.
 
 Verify downloads against `SHA256SUMS.txt` from the same release.
 
@@ -74,7 +74,7 @@ Clone and run in place:
     git clone https://github.com/rsamf/wow-fishing-forever
     cd wow-fishing-forever
     uv sync --group dev
-    uv run wowfish doctor
+    uv run AutoCastAndReel doctor
 
 ### Additional steps for Mac users
 
@@ -84,17 +84,17 @@ permissions, so a Mac needs a few one-time steps:
 1. **Audio.** Install [BlackHole 2ch](https://existential.audio/blackhole/). In *Audio MIDI
    Setup*, click **+** > *Create Multi-Output Device*, tick your speakers (or headphones) and
    BlackHole 2ch, and choose that device in *System Settings > Sound > Output*, so you still
-   hear the game. wowfish listens to BlackHole by itself; to use another device, pick it on the
+   hear the game. AutoCastAndReel listens to BlackHole by itself; to use another device, pick it on the
    Setup tab and click *Use this device* (this sets `audio.device`). Without BlackHole or
    another virtual device the bot does not start: it never falls back to the microphone.
-2. **Permissions.** macOS grants them to the app wowfish runs in: Terminal (double-clicking
-   `wowfish-gui` opens it in Terminal too), or iTerm and the like. In *System Settings > Privacy
+2. **Permissions.** macOS grants them to the app AutoCastAndReel runs in: Terminal (double-clicking
+   `AutoCastAndReel-gui` opens it in Terminal too), or iTerm and the like. In *System Settings > Privacy
    & Security*, switch that app on under:
    - *Screen & System Audio Recording*, to see the game window. Quit and reopen the app after.
    - *Accessibility*, to press keys in the game.
    - *Microphone*, to listen to BlackHole. macOS asks the first time the bot listens.
 
-   Start shows macOS's prompts for the first two, and `wowfish doctor` says which are missing.
+   Start shows macOS's prompts for the first two, and `AutoCastAndReel doctor` says which are missing.
    macOS 15 also asks whether Terminal may "bypass the system private window picker" when the
    bot first looks at the game, and again about once a month; click *Allow*.
 
@@ -110,8 +110,8 @@ window, not yet in WoW on a real Mac. Please open an issue if it misbehaves.
 In the game:
 
 1. *Options > Gameplay > Controls*: enable **Auto Loot**.
-2. *Options > Keybindings > Targeting*: bind **Interact With Target**. wowfish assumes `f`.
-3. Put **Fishing** on an action bar key. wowfish assumes `1`.
+2. *Options > Keybindings > Targeting*: bind **Interact With Target**. AutoCastAndReel assumes `f`.
+3. Put **Fishing** on an action bar key. AutoCastAndReel assumes `1`.
 4. Type `/console SoftTargetIconGameObject 1` once. This shows the gold gear icon over your
    bobber whenever it is close enough to interact with.
 5. *Options > Sound*: set **Ambience** and **Music** to 0 and keep **Sound Effects** up.
@@ -134,17 +134,17 @@ In the game:
 
 Stand at the water and run the GUI:
 
-    wowfish gui          # or double-click wowfish-gui
+    AutoCastAndReel gui          # or double-click AutoCastAndReel-gui
 
 Or run it from terminal:
 
-    wowfish doctor                      # checks the compatibility with this machine
-    wowfish config                      # creates the config file; edit cast_key / interact_key
-    wowfish run                         # measures the icon on its first cast; Ctrl-C stops
+    AutoCastAndReel doctor                      # checks the compatibility with this machine
+    AutoCastAndReel config                      # creates the config file; edit cast_key / interact_key
+    AutoCastAndReel run                         # measures the icon on its first cast; Ctrl-C stops
 
-Every time you press **Start**, wowfish shows the windows that are open, each with its icon, title and a snapshot, and asks which one is the game. The one titled "World of Warcraft" comes first, but any window works, so a client in another language or with another title is fine. The bot watches that window, presses keys only while it is focused, and (on Linux and Windows) hears only the app that owns it. Nothing about the choice is saved.
+Every time you press **Start**, AutoCastAndReel shows the windows that are open, each with its icon, title and a snapshot, and asks which one is the game. The one titled "World of Warcraft" comes first, but any window works, so a client in another language or with another title is fine. The bot watches that window, presses keys only while it is focused, and (on Linux and Windows) hears only the app that owns it. Nothing about the choice is saved.
 
-In the terminal, `wowfish run` prints the same list with numbers: press Enter for the first window or type a number. A script can answer for you: `echo 1 | wowfish run`.
+In the terminal, `AutoCastAndReel run` prints the same list with numbers: press Enter for the first window or type a number. A script can answer for you: `echo 1 | AutoCastAndReel run`.
 
 While the bot is running, keep the water in view and the game client in focus, or turn on background fishing:
 
@@ -159,7 +159,7 @@ Tick **Fish while I use another window** on the Setup tab (`background = true` u
 - **Hyprland:** a game running as a native Wayland window must also stay uncovered on a visible workspace, because the bot can only read the screen there. A game under Xwayland can be covered.
 - **macOS:** the bot brings the game's whole app forward, not one window of it.
 
-To vary the bot's rhythm, fill in the `[behavior]` section of the config file (`wowfish config --path`): breaks after a stretch of fishing, a reaction delay before Interact, the odd bite let go on purpose, uneven key holds, and a jump before the occasional cast. It is all off by default.
+To vary the bot's rhythm, fill in the `[behavior]` section of the config file (`AutoCastAndReel config --path`): breaks after a stretch of fishing, a reaction delay before Interact, the odd bite let go on purpose, uneven key holds, and a jump before the occasional cast. It is all off by default.
 
 To close the game when the time limit runs out, make a macro with `/quit`, put it on an action bar key, and enter that key as the Quit key on the Setup tab (`quit_key` in the config file). Once the session is over, the bot lets the cast in hand finish, presses the key, and waits up to 30 s for the game window to close (away from an inn, logging out takes 20 s). If the window stays, it presses again, three times at most.
 
@@ -167,12 +167,12 @@ To close the game when the time limit runs out, make a macro with `/quit`, put i
 
 | command | what it does |
 |---|---|
-| `wowfish gui` | The setup and fishing window |
-| `wowfish run [--minutes N]` | Ask which window is the game, then fish from the terminal until Ctrl-C or the session limit |
-| `wowfish doctor` | Check OS, display, OpenCV, game audio capture, input, config |
-| `wowfish config` | Create the config file if needed and print the resolved settings |
-| `wowfish config --path` | Print only the config file location |
-| `wowfish --version` | Print the version |
+| `AutoCastAndReel gui` | The setup and fishing window |
+| `AutoCastAndReel run [--minutes N]` | Ask which window is the game, then fish from the terminal until Ctrl-C or the session limit |
+| `AutoCastAndReel doctor` | Check OS, display, OpenCV, game audio capture, input, config |
+| `AutoCastAndReel config` | Create the config file if needed and print the resolved settings |
+| `AutoCastAndReel config --path` | Print only the config file location |
+| `AutoCastAndReel --version` | Print the version |
 
 Add `--verbose` before any command for debug logging. `doctor` prints the log file path.
 

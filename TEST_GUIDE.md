@@ -4,7 +4,7 @@ Companion to HOW_TO_USE.md. This one tells you what to look at to confirm each p
 exact messages the code prints. Nothing here has been run against the live game by me, so the pass
 criteria come from the code and its comments, not from observed results.
 
-Launch: `cd "D:\Coding Projects\AutoCastAndReel"` then `<python> -m wowfish gui`
+Launch: `cd "D:\Coding Projects\AutoCastAndReel"` then `<python> -m autocastandreel gui`
 (run PowerShell as administrator if keys do not reach WoW).
 
 ## Where to look while testing
@@ -17,7 +17,7 @@ Launch: `cd "D:\Coding Projects\AutoCastAndReel"` then `<python> -m wowfish gui`
 | Live picture + yellow zone | What the bot sees; the gear icon must be inside the zone |
 | Score graph | Bite-score over time against the threshold line (default 0.66) |
 | Log pane (right) | One line per event; the strings below are exact |
-| Log file | First line of `wowfish doctor` shows its path |
+| Log file | First line of `AutoCastAndReel doctor` shows its path |
 
 ## Stage A. App starts (no game needed)
 
@@ -77,7 +77,7 @@ Setup: WoW open, at water, `/console SoftTargetIconGameObject 1` typed, pole equ
 ## What to send me
 
 The Stage E numbers, the last 30 lines of the log pane, and any line in the table above that failed.
-The log file under `%LOCALAPPDATA%\wowfish\wowfish\Logs\wowfish.log` has the full history.
+The log file under `%LOCALAPPDATA%\AutoCastAndReel\AutoCastAndReel\Logs\AutoCastAndReel.log` has the full history.
 
 ## Suggestions to consider (mine, from reading the code)
 

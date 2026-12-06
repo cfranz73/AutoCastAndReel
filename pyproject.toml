@@ -1,5 +1,5 @@
 [project]
-name = "wowfish"
+name = "autocastandreel"
 dynamic = ["version"]
 description = "A vision-based fishing bot for World of Warcraft: Forever"
 readme = "README.md"
@@ -25,7 +25,7 @@ dependencies = [
 train = []
 
 [project.scripts]
-wowfish = "wowfish.cli:main"
+AutoCastAndReel = "autocastandreel.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/rsamf/wow-fishing-forever"
@@ -50,7 +50,7 @@ source = "vcs"
 fallback-version = "0.0.0+unknown"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/wowfish"]
+packages = ["src/autocastandreel"]
 
 [tool.uv]
 # Rebuild the editable install when HEAD or the tags move, so the version stays current.

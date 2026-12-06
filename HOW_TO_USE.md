@@ -29,12 +29,12 @@ says Warden may scan window titles and process names. Test on an account you can
 
 4. Check this PC is compatible. Every line should say `ok`:
 
-       .\.venv\Scripts\python -m wowfish doctor
+       .\.venv\Scripts\python -m autocastandreel doctor
 
 5. Open the window. The README says Windows may need **admin mode**, so open PowerShell with
    *Run as administrator* first if keys do not reach the game:
 
-       .\.venv\Scripts\python -m wowfish gui
+       .\.venv\Scripts\python -m autocastandreel gui
 
 The window is titled "AutoCastAndReel <version>" and has two tabs: **Setup** and **Fish**.
 
@@ -78,7 +78,7 @@ time goes to the game. Do not minimize the game.
 | Nothing happens in the game | Keys not reaching WoW: run PowerShell as administrator, and keep the game focused |
 | Keeps pausing | The game is not the focused window and background mode is off |
 
-The log file location is the first line of `wowfish doctor`.
+The log file location is the first line of `AutoCastAndReel doctor`.
 
 ## Honest limits
 

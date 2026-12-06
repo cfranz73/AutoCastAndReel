@@ -23,9 +23,9 @@ test:
 
 # Build the single-file executable into dist/
 build:
-    uv run pyinstaller --clean --noconfirm packaging/wowfish.spec
+    uv run pyinstaller --clean --noconfirm packaging/AutoCastAndReel.spec
 
 # Run the built executable the way CI does
 smoke:
-    ./dist/wowfish --version
-    ./dist/wowfish doctor
+    ./dist/AutoCastAndReel --version
+    ./dist/AutoCastAndReel doctor

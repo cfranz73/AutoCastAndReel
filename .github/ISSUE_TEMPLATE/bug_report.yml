@@ -15,13 +15,13 @@ body:
       options:
         - label: "**Ambience** is 0 and **Music** is 0, and **Sound Effects** is up (*Options > Sound*)"
           required: true
-        - label: "**Interact With Target** is bound to the interact key set in wowfish (*Options > Keybindings > Targeting*)"
+        - label: "**Interact With Target** is bound to the interact key set in AutoCastAndReel (*Options > Keybindings > Targeting*)"
           required: true
         - label: "The gear icon shows on game objects: I typed `/console SoftTargetIconGameObject 1` in chat, and I can see the gold gear over the bobber after a cast"
           required: true
         - label: "**Auto Loot** is on (*Options > Gameplay > Controls*)"
           required: true
-        - label: "**Fishing** is on the action bar key set as the cast key in wowfish"
+        - label: "**Fishing** is on the action bar key set as the cast key in AutoCastAndReel"
           required: true
         - label: "I did not move or zoom the camera after the gear icon was detected"
           required: true
@@ -30,7 +30,7 @@ body:
   - type: checkboxes
     id: bot-setup
     attributes:
-      label: In wowfish
+      label: In AutoCastAndReel
       options:
         - label: "I picked the game window in the window picker when I pressed Start"
           required: true
@@ -46,8 +46,8 @@ body:
   - type: textarea
     id: doctor
     attributes:
-      label: "Ran `wowfish doctor` and pasted its output here:"
-      description: Run `wowfish doctor` in a terminal (or `wowfish.exe doctor` on Windows) and paste everything it prints.
+      label: "Ran `AutoCastAndReel doctor` and pasted its output here:"
+      description: Run `AutoCastAndReel doctor` in a terminal (or `AutoCastAndReel.exe doctor` on Windows) and paste everything it prints.
       render: text
     validations:
       required: true
@@ -56,7 +56,7 @@ body:
     attributes:
       label: "Pasted recent logs here:"
       description: >-
-        The first line of `wowfish doctor` shows where the log file is. Paste the last 100 lines
+        The first line of `AutoCastAndReel doctor` shows where the log file is. Paste the last 100 lines
         or so, from a run that shows the problem. In the GUI, the Logs tab on the Fish page has
         the same lines.
       render: text
@@ -77,23 +77,23 @@ body:
   - type: input
     id: version
     attributes:
-      label: "What version of wowfish are you running? (e.g. v1.2.0)"
+      label: "What version of AutoCastAndReel are you running? (e.g. v1.2.0)"
     validations:
       required: true
   - type: dropdown
     id: how
     attributes:
-      label: How do you run wowfish?
+      label: How do you run AutoCastAndReel?
       options:
         - Downloaded executable, GUI
-        - Downloaded executable, terminal (`wowfish run`)
+        - Downloaded executable, terminal (`AutoCastAndReel run`)
         - From source, GUI
-        - From source, terminal (`wowfish run`)
+        - From source, terminal (`AutoCastAndReel run`)
     validations:
       required: true
   - type: textarea
     id: config
     attributes:
       label: Config (optional)
-      description: Paste the output of `wowfish config` if you changed any settings.
+      description: Paste the output of `AutoCastAndReel config` if you changed any settings.
       render: toml

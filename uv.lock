@@ -863,7 +863,7 @@ wheels = [
 ]
 
 [[package]]
-name = "wowfish"
+name = "autocastandreel"
 source = { editable = "." }
 dependencies = [
     { name = "loguru" },
