@@ -41,6 +41,7 @@ exe = EXE(
     strip=False,
     upx=False,
     console=True,
+    icon="app_icon.ico",  # what Explorer and the taskbar show for the .exe
 )
 
 g = Analysis(
@@ -66,4 +67,5 @@ gui_exe = EXE(
     strip=False,
     upx=False,
     console=False,
+    icon="app_icon.ico",
 )

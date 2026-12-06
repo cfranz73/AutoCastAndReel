@@ -25,5 +25,10 @@ def clip_path(name: str) -> Path:
     return asset_dir() / "clips" / f"{name}.wav"
 
 
+def app_icon_path() -> Path:
+    """The window and taskbar icon (the executables get theirs from packaging/app_icon.ico)."""
+    return asset_dir() / "app_icon.png"
+
+
 def default_config_path() -> Path:
     return asset_dir() / "default_config"

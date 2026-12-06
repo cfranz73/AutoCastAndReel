@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import gc
+import sys
 
 from wowfish import __version__
+from wowfish.assets import app_icon_path
 from wowfish.gui.console_page import ConsolePage
 from wowfish.gui.fish_page import FishPage
 from wowfish.gui.presenter import Presenter
 from wowfish.gui.setup_page import SetupPage
 
+APP_ID = "3GsServices.AutoCastAndReel"  # Windows groups taskbar buttons and picks icons by this
 POLL_MS = 50
 DEFAULT_SIZE = (1200, 900)  # the window's size at launch, at 96 dpi
 
@@ -19,9 +22,11 @@ class App:
         import ttkbootstrap as tb
 
         self.p = presenter or Presenter()
+        _set_taskbar_identity()
         self.root = tb.Window(
             themename="bootstrap-dark", title=f"AutoCastAndReel {__version__}", minsize=(900, 760)
         )
+        self._set_icon()
         nb = tb.Notebook(self.root)
         nb.pack(fill="both", expand=True, padx=8, pady=8)
         self.setup = SetupPage(nb, self.p)
@@ -41,6 +46,16 @@ class App:
         self.root.geometry(f"{width}x{height}")
         self.root.protocol("WM_DELETE_WINDOW", self.close)
         self._after = self.root.after(POLL_MS, self._tick)
+
+    def _set_icon(self) -> None:
+        """Window and taskbar icon. A missing or unreadable file leaves the default icon."""
+        import tkinter as tk
+
+        try:
+            self._icon = tk.PhotoImage(file=str(app_icon_path()))  # kept: Tk drops unreferenced
+            self.root.iconphoto(True, self._icon)
+        except tk.TclError:
+            self._icon = None
 
     def tick(self) -> None:
         view = self.p.poll()
@@ -76,6 +91,19 @@ class App:
         self.setup = self.fish = self.console = None  # type: ignore[assignment]
         self.root = None  # type: ignore[assignment]
         gc.collect()
+
+
+def _set_taskbar_identity() -> None:
+    """On Windows, give the process its own app id so the taskbar shows this app's icon and
+    name instead of grouping it under python.exe. Harmless elsewhere and when it fails."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
+    except (AttributeError, OSError):
+        pass
 
 
 def run() -> None:
