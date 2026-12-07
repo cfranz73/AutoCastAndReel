@@ -121,6 +121,9 @@ class Presenter:
         # Where the bot looks for the gear. Dragged on the live picture; kept until the app
         # closes, never saved.
         self.zone: Region = FULL
+        # The zone the user set (the whole window until dragged). Every Start begins from it:
+        # the bot learns a narrower one from where the gears land, and forgets it on Stop.
+        self.limit: Region = FULL
 
     # -- config -----------------------------------------------------------------------------
 
@@ -218,12 +221,13 @@ class Presenter:
             return
         self.reload()
         try:
-            engine = self._build_engine(self.cfg, window, preview_s=PREVIEW_S, zone=self.zone)
+            engine = self._build_engine(self.cfg, window, preview_s=PREVIEW_S, zone=self.limit)
         except Exception as e:
             self._failures.put(f"Cannot start: {e}")
             return
         self._thread = EngineThread(engine)
         self._thread.start()
+        self.zone = self.limit  # a new session learns the zone from scratch
         self.state = State.IDLE.name
         self.did = "Started"
         self.next = "Casting"
@@ -234,7 +238,7 @@ class Presenter:
 
     def set_zone(self, zone: Region) -> None:
         """Look for the gear only inside `zone`; a running bot uses it from its next look."""
-        self.zone = zone
+        self.limit = self.zone = zone
         if self._thread is not None:
             self._thread.engine.set_zone(zone)
 
@@ -261,6 +265,7 @@ class Presenter:
             newest = getattr(self._thread.engine, "preview", None)  # the live picture's slot
             if newest is not None:
                 self.preview = newest
+            self.zone = getattr(self._thread.engine, "zone", self.zone)  # it learns the zone
             if not self._thread.is_alive() and q.empty():
                 self._thread = None
         if self.preview is not None and self.preview.scan is not None and not self.running:

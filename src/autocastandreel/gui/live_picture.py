@@ -61,6 +61,13 @@ class LivePicture:
         self._preview, self._running = preview, running
         self._render()
 
+    def sync_zone(self, zone_now: Region) -> None:
+        """The bot narrows its zone as it learns where gears land: draw the new one, unless the
+        user is dragging it right now."""
+        if self._held is None and zone_now != self.zone:
+            self.zone = zone_now
+            self._draw_marks()
+
     def _resized(self, _e: Any) -> None:
         """A drag-resize sends a burst of these: redraw once, when the burst is over."""
         if self._resize is None:

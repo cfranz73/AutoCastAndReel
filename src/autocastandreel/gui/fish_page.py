@@ -15,8 +15,9 @@ from autocastandreel.gui.window_picker import pick_window
 
 ZONE_NOTE = (
     "Ensure that the gear icon is positioned inside the yellow zone by looking at the water "
-    "where the bobber will land, and then, don't move your camera. Shrinking the icon detection "
-    "zone finds the gear faster. You can shrink it by dragging the corners."
+    "where the bobber will land, and then, don't move your camera. The zone starts as the whole "
+    "window and shrinks by itself to where the gear lands, so it finds the gear faster. You can "
+    "also drag the corners to set where it may look."
 )
 
 PICTURE_SHARE, SCORES_SHARE = 2, 1  # how extra height is split: picture, scores graph
@@ -111,5 +112,6 @@ class FishPage:
                 self.counters[name].configure(text=f"{name}: {value}")
         self.start.configure(state="disabled" if view.running else "normal")
         self.stop.configure(state="normal" if view.running else "disabled")
+        self.picture.sync_zone(self.p.zone)
         self.picture.show(view.preview, view.running)
         self.graph.show(view.trace, self.p.cfg.run.cast_timeout_s)

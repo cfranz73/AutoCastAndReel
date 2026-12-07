@@ -791,6 +791,42 @@ def test_gear_is_looked_for_only_inside_the_search_zone():
     assert (moved.left, moved.top, moved.right, moved.bottom) == pytest.approx((0.7, 0, 1, 0.4))
 
 
+def test_zone_shrinks_to_where_gears_land_and_widens_after_a_miss():
+    """The zone starts as the whole window. Every gear found shrinks it to a box around all gears
+    so far (never below its smallest side), a gear far outside only grows it, a miss opens the
+    whole set zone for the next cast, and setting a zone starts the learning over inside it.
+    With auto_zone off it never moves."""
+    pond, _ = _fish(BehaviorConfig(), 0.1)
+    eng = pond.engine
+    assert eng.zone == FULL or eng.zone.right - eng.zone.left <= 1  # the pond's frame is tiny
+    eng.set_zone(FULL)
+    big = np.zeros((540, 960, 3), np.uint8)  # a real-sized frame, the gear at its middle
+    h, w = big.shape[:2]
+    eng._learn_zone(big, SimpleNamespace(x=480, y=270, size=42))
+    z = eng.zone
+    assert z != FULL and z.right - z.left < 1 and z.bottom - z.top < 1
+    assert z.left <= 0.5 <= z.right and z.top <= 0.5 <= z.bottom
+
+    far = SimpleNamespace(x=10, y=10, size=40)
+    eng._learn_zone(big, far)
+    grown = eng.zone
+    assert grown.left <= z.left and grown.top <= z.top
+    assert grown.right >= z.right and grown.bottom >= z.bottom and grown != z
+    eng._learn_zone(big, far)
+    assert eng.zone == grown  # the same gear again changes nothing: it has settled
+
+    eng._widen_zone()
+    assert eng.zone == FULL
+    inner = Region(0.2, 0.2, 0.9, 0.9)
+    eng.set_zone(inner)
+    eng._learn_zone(big, SimpleNamespace(x=w // 2, y=h // 2, size=40))
+    assert inner.left <= eng.zone.left and eng.zone.right <= inner.right
+    assert eng.zone.right - eng.zone.left > 0.149 and eng.zone != inner
+
+    fixed, _ = _fish(BehaviorConfig(), 1, auto_zone=False)
+    assert fixed.engine.zone == FULL
+
+
 def test_scan_slower_than_the_icon_timeout_says_to_shrink_the_zone():
     """When not one scan for the gear finishes inside the icon timeout, the miss says so and
     says what helps: a smaller icon detection zone. A scan that finishes in time and finds
