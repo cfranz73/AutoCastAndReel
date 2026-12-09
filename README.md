@@ -3,7 +3,7 @@
 <img src="/assets/cover-photo.jpg" alt="AI-generated photo of a bot fishing" width="360" />
 <h1>AutoCastAndReel 1.0</h1>
 
-<p><strong>AutoCastAndReel: a fishing bot for WoW</strong></p>
+<p><strong>AutoCastAndReel: A fishing app for WoW</strong></p>
 
 
 <p>
@@ -31,12 +31,8 @@ game window for the built-in interact icon over your bobber, listens to the game
 sound for the bite, and presses your Interact key.
 
 > [!NOTE]
-> 🎉 **Announcement** This was my very first Python project but, surprisingly, my most popular repo on GitHub. 
-> When I originally released this for WoW Classic, I had no idea it would get this much attention. I left this
-> project unmaintained for 7 years, but I felt it was time for a return when I saw WoW Forever coming. I have 
-> come back to make many major improvements to the bot and its accessibility. The original bot was only suited 
-> for programmers, but now, I've designed it to be accessible to anyone by releasing GUI executables. Enjoy but 
-> understand the risk you're taking!
+> 🎉 **Announcement** Designed to be accessible to anyone by releasing GUI executables. Enjoy but 
+> understand the risks of using such an app!
 
 
 ## Install
