@@ -3,13 +3,11 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
-.pytest_cache/
 .ruff_cache/
 .coverage
 htmlcov/
 
-# Build (dist/ is committed so a download has the programs)
-build/
+# Build (build/, dist/ and .pytest_cache/ are committed on purpose)
 *.spec.bak
 
 # Local state
