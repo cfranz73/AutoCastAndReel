@@ -8,9 +8,8 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Build
+# Build (dist/ is committed so a download has the programs)
 build/
-dist/
 *.spec.bak
 
 # Local state

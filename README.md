@@ -44,14 +44,14 @@ sound for the bite, and presses your Interact key.
 > to scan for open window titles or process names. They can discover this project and ban "AutoCastAndReel*".
 > Thus, it is recommended that you clone, rename the window title and process, and run the python, itself.
 
-Grab the file for your OS from the
-[latest release](https://github.com/rsamf/wow-fishing-forever/releases/latest):
+The Windows 10/11 (x86_64) programs are in the [`dist`](dist) folder of this repository:
 
-| OS | file |
+| file | what it is |
 |---|---|
-| Windows 10/11 (x86_64) | `AutoCastAndReel-<version>-windows-x86_64.exe` |
-| macOS (Apple Silicon) | `AutoCastAndReel-<version>-macos-arm64` |
-| Linux (x86_64) | `AutoCastAndReel-<version>-linux-x86_64` |
+| `dist/AutoCastAndReel-gui.exe` | the window app (run this one) |
+| `dist/AutoCastAndReel.exe` | the command-line version |
+
+To get everything at once, click **Code**, then **Download ZIP**, and unzip it.
 
 The executables are not code-signed, so the first launch needs one extra step:
 
