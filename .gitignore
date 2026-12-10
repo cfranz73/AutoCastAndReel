@@ -7,8 +7,10 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Build (build/, dist/ and .pytest_cache/ are committed on purpose)
+# Build. dist/ is still committed: it holds the Windows programs users download.
+build/
 *.spec.bak
+.pytest_cache/
 
 # Local state
 .env
