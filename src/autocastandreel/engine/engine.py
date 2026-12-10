@@ -404,7 +404,8 @@ class FishingEngine:
             if self._scan_s > 0 and not self._scan_in_time:
                 detail = (
                     f"a scan took {self._scan_s:.1f} s, longer than the "
-                    f"{self.cfg.run.icon_timeout_s:g} s allowed; shrink the icon detection zone"
+                    f"{self.cfg.run.icon_timeout_s:g} s allowed; "
+                    "shrink the Bobber Detection Zone (BDZ)"
                 )
             self._emit(ev.Timeout(self._t(), "icon", self.cfg.run.icon_timeout_s, detail))
             self._icon_timeouts += 1

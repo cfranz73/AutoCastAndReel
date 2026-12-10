@@ -113,6 +113,18 @@ class SetupPage:
         self.background_note = tb.Label(background, text="")
         self.background_note.pack(side="left")
 
+        bdz = tb.Labelframe(f, text="Bobber Detection Zone (BDZ)", padding=8)
+        bdz.pack(fill="x", pady=4)
+        self.remember_bdz = tb.BooleanVar(value=presenter.cfg.vision.remember_bdz)
+        tb.Checkbutton(
+            bdz,
+            text="Save the last BDZ and start each session with it",
+            variable=self.remember_bdz,
+            command=self._save_remember_bdz,
+        ).pack(side="left")
+        self.bdz_note = tb.Label(bdz, text="")
+        self.bdz_note.pack(side="left", padx=8)
+
         audio = tb.Labelframe(f, text="Audio (what the bot hears)", padding=8)
         audio.pack(fill="x", pady=4)
         self.devices = presenter.audio_devices()
@@ -178,6 +190,13 @@ class SetupPage:
             name = self.devices[i].id
             self.p.save_audio_device(name)
             self.device_note.configure(text=f"saved {name}; used from the next Start")
+
+    def _save_remember_bdz(self) -> None:
+        on = bool(self.remember_bdz.get())
+        self.p.save_remember_bdz(on)
+        self.bdz_note.configure(
+            text="saved on; the BDZ is kept when a session ends" if on else "saved off"
+        )
 
     def _save_background(self) -> None:
         on = bool(self.background.get())

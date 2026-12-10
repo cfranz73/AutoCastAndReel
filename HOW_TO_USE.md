@@ -57,7 +57,7 @@ Setup tab and click **Save keys**.
 3. A list of open windows appears, each with its icon, title and a snapshot. Pick **World of Warcraft**.
 4. If Start shows a red or orange message instead (a missing permission or setting), fix what it names and click Start again.
 5. Click into the WoW window and keep it focused. By default the bot **pauses whenever the game is not the focused window**.
-6. The first cast measures the icon. Make sure the gear icon sits inside the **yellow zone** on the preview. Drag the zone's corners to shrink it around where the bobber lands. A smaller zone is found faster. After that, do not move the camera.
+6. The first cast measures the icon. Make sure the gear icon sits inside the **green Bobber Detection Zone (BDZ)** on the preview. Drag the zone's corners to shrink it around where the bobber lands. A smaller zone is found faster. After that, do not move the camera.
 7. Watch the **Did / Next** lines and the log. A working loop reads: cast, gear icon found, splash heard, Interact pressed, loot, recast.
 8. Click **Stop** to end. A session time limit (minutes, 0 = never) can be set on the Setup tab.
 
@@ -72,7 +72,7 @@ time goes to the game. Do not minimize the game.
 
 | Symptom | Likely cause |
 |---|---|
-| Casts but never finds the bobber ("icon" timeouts) | Step 4 of Part 2 not done, bobber outside the yellow zone, or the camera moved |
+| Casts but never finds the bobber ("icon" timeouts) | Step 4 of Part 2 not done, bobber outside the green BDZ, or the camera moved |
 | Finds the bobber but never reels in | Splash not heard: Sound Effects too low, wrong window picked, or lower the **Bite threshold** on the Setup tab (default 0.66) |
 | Reels in but never loots | Auto Loot is off |
 | Nothing happens in the game | Keys not reaching WoW: run PowerShell as administrator, and keep the game focused |

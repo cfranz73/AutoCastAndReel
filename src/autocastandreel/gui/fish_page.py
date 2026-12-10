@@ -14,10 +14,10 @@ from autocastandreel.gui.score_graph import ScoreGraph
 from autocastandreel.gui.window_picker import pick_window
 
 ZONE_NOTE = (
-    "Ensure that the gear icon is positioned inside the yellow zone by looking at the water "
-    "where the bobber will land, and then, don't move your camera. The zone starts as the whole "
-    "window and snaps to where the first gear lands, so it finds the gear faster. After that it "
-    "only grows, to take in a gear that lands outside it. You can also drag the corners."
+    "Bobber Detection Zone (BDZ): keep the gear icon inside the green box by looking at the "
+    "water where the bobber will land, and then, don't move your camera. The BDZ starts as the "
+    "whole window and snaps to where the first gear lands, so it finds the gear faster. After "
+    "that it only grows, to take in a gear that lands outside it. You can also drag the corners."
 )
 
 PICTURE_SHARE, SCORES_SHARE = 2, 1  # how extra height is split: picture, scores graph

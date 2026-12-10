@@ -1009,3 +1009,59 @@ def test_lure_is_put_on_first_and_renewed_when_it_runs_out():
     assert "Pressed 3 to put the lure on" in lines
     pond, _ = _fish(BehaviorConfig(), 200 / 60)
     assert "3" not in {k for _, k, _ in pond.pressed}
+
+
+def test_version_label_and_remembered_bobber_detection_zone(tmp_path, monkeypatch):
+    """The app shows its hand-set version, MAJOR.MINOR.PATCH (MMDDYY-NN). With "save the last
+    BDZ" on, the zone a session ends with is saved and the next session (and the next launch)
+    starts from it; turned off, sessions start from the whole window again. A remembered zone
+    that is missing or not a valid zone counts as the whole window."""
+    import queue
+    import re
+
+    from autocastandreel import APP_VERSION
+    from autocastandreel.config import format_bdz, parse_bdz
+
+    assert re.fullmatch(r"\d+\.\d+\.\d+ \(\d{6}-\d{2}\)", APP_VERSION)
+    assert CliRunner().invoke(app, ["--version"]).output.strip() == f"AutoCastAndReel {APP_VERSION}"
+
+    learned = Region(0.2, 0.3, 0.6, 0.7)
+    assert parse_bdz(format_bdz(learned)) == learned
+    assert parse_bdz("") == FULL and parse_bdz("junk") == FULL
+    assert parse_bdz("0.5,0.5,0.1,0.9") == FULL  # right of left: not a zone
+
+    class Engine:
+        def __init__(self, zone: Region) -> None:
+            self.started_with, self.zone, self.events = zone, zone, queue.Queue()
+
+        def run(self) -> None:
+            self.zone = learned  # what the session learned
+
+        def stop(self) -> None:
+            pass
+
+    built: list[Engine] = []
+
+    def build(cfg, window, *, zone, **_):
+        built.append(Engine(zone))
+        return built[-1]
+
+    def session(p: Presenter) -> None:
+        p.start(window=None)
+        p._thread._thread.join(2)
+        p.poll()
+
+    monkeypatch.setenv("AUTOCASTANDREEL_HOME", str(tmp_path))
+    ensure_config_file()
+    p = Presenter(build_engine=build)
+    assert p.limit == FULL
+    p.save_remember_bdz(True)
+    session(p)
+    assert p.cfg.vision.bdz == format_bdz(learned)
+    session(p)
+    assert built[-1].started_with == learned  # the next session, same launch
+    assert Presenter(build_engine=build).limit == learned  # the next launch
+
+    p.save_remember_bdz(False)
+    assert p.cfg.vision.bdz == ""
+    assert Presenter(build_engine=build).limit == FULL
