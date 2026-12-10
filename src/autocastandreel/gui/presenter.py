@@ -122,7 +122,8 @@ class Presenter:
         # closes, never saved.
         self.zone: Region = FULL
         # The zone the user set (the whole window until dragged). Every Start begins from it:
-        # the bot learns a narrower one from where the gears land, and forgets it on Stop.
+        # the bot snaps it to the first gear, grows it toward gears found outside it, and forgets
+        # what it learned on Stop.
         self.limit: Region = FULL
 
     # -- config -----------------------------------------------------------------------------
