@@ -20,7 +20,8 @@ CHECKLIST = (
 )
 LURE_HINT = (
     "Optional. A macro like /use Shiny Bauble + /use 16 that puts a lure on the pole; it is "
-    "pressed before the first cast and again whenever the lure runs out. Empty = no lure."
+    "pressed before the first cast (unless Start is told one is already on) and again whenever "
+    "the lure runs out. Empty = no lure."
 )
 
 HELP_WRAP_PX = 420

@@ -236,12 +236,17 @@ class Presenter:
     def running(self) -> bool:
         return self._thread is not None and self._thread.is_alive()
 
-    def start(self, window: Any) -> None:
+    def start(self, window: Any, lure_left_min: float = 0.0) -> None:
+        """Start fishing in `window`. `lure_left_min`: minutes left on a lure already on the
+        pole, so the bot does not put another one over it before it runs out."""
         if self.running:
             return
         self.reload()
         try:
-            engine = self._build_engine(self.cfg, window, preview_s=PREVIEW_S, zone=self.limit)
+            engine = self._build_engine(
+                self.cfg, window, preview_s=PREVIEW_S, zone=self.limit,
+                lure_left_s=max(0.0, lure_left_min) * 60,
+            )  # fmt: skip
         except Exception as e:
             self._failures.put(f"Cannot start: {e}")
             return

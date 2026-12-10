@@ -32,6 +32,12 @@ def run(
     minutes: float | None = typer.Option(
         None, "--minutes", min=0.0, help="Stop after this long (default: game.session_minutes)."
     ),
+    lure_left: float = typer.Option(
+        0.0,
+        "--lure-left",
+        min=0.0,
+        help="Minutes left on a lure already on the pole; no lure is put on until it runs out.",
+    ),
 ) -> None:
     """Cast, find the bobber, hear the splash, press Interact, loot, repeat. Ctrl-C stops."""
     cfg = load_config_or_fail()
@@ -42,6 +48,7 @@ def run(
             cfg,
             window,
             session_s=None if minutes is None else minutes * 60,
+            lure_left_s=lure_left * 60,
         )
     except (RuntimeError, NotSupported, AudioUnavailable) as e:
         fail(str(e))

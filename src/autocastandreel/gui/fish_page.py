@@ -20,6 +20,12 @@ ZONE_NOTE = (
     "that it only grows, to take in a gear that lands outside it. You can also drag the corners."
 )
 
+LURE_QUESTION = (
+    "Is a lure (Shiny Bauble, Nightcrawlers, Aquadynamic Fish Attractor...) already on your\n"
+    "fishing pole? Enter the minutes it has left, from the pole's tooltip or the buff timer.\n"
+    "The bot then puts no lure on until it runs out. 0 = no lure on, put one on now."
+)
+
 PICTURE_SHARE, SCORES_SHARE = 2, 1  # how extra height is split: picture, scores graph
 STATUS_CHARS = 30  # the note asks for a fixed width, so a long note never widens the window
 # The stats line is "casts N, catches N, misses N, bites N, mm:ss" (events.Stats.as_line).
@@ -101,7 +107,23 @@ class FishPage:
         if window is None:
             self.blockers.configure(text="No window picked")
             return
-        self.p.start(window)
+        lure_left = 0.0
+        if self.p.cfg.game.lure_key:  # the bot cannot see buffs: ask about one already on
+            from tkinter import simpledialog
+
+            answer = simpledialog.askfloat(
+                "Lure already on?",
+                LURE_QUESTION,
+                parent=self.frame,
+                initialvalue=0,
+                minvalue=0,
+                maxvalue=120,
+            )
+            if answer is None:
+                self.blockers.configure(text="Start cancelled")
+                return
+            lure_left = answer
+        self.p.start(window, lure_left_min=lure_left)
 
     def render(self, view: View) -> None:
         self.state.configure(text=view.state)

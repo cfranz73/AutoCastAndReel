@@ -1011,6 +1011,21 @@ def test_lure_is_put_on_first_and_renewed_when_it_runs_out():
     assert "3" not in {k for _, k, _ in pond.pressed}
 
 
+def test_lure_already_on_at_start_is_not_replaced():
+    """A lure already on the pole at Start, with minutes left, is left alone: the first cast
+    comes without a lure press, and the next lure goes on once those minutes have run out,
+    then every lure_minutes as usual. This holds when the time left is longer than
+    lure_minutes too."""
+    game = GameConfig(lure_key="3", lure_minutes=1.0)
+    for left_s in (40.0, 90.0):
+        pond, _ = _fish(BehaviorConfig(), 200 / 60, game, lure_left_s=left_s)
+        assert pond.pressed[0][1] == "1"  # cast first: no lure over the one on the pole
+        lures = [t for t, key, _ in pond.pressed if key == "3"]
+        assert lures and left_s <= lures[0] <= left_s + RunConfig().lure_cast_s + 10.0, lures
+        for before, after in itertools.pairwise(lures):
+            assert 60.0 <= after - before <= 60.0 + RunConfig().lure_cast_s + 10.0, lures
+
+
 def test_version_label_and_remembered_bobber_detection_zone(tmp_path, monkeypatch):
     """The app shows its hand-set version, MAJOR.MINOR.PATCH (MMDDYY-NN). With "save the last
     BDZ" on, the zone a session ends with is saved and the next session (and the next launch)
