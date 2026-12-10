@@ -12,7 +12,9 @@ class EngineThread:
     def __init__(self, engine: Any) -> None:
         self.engine = engine
         self.error: BaseException | None = None
-        self._thread = threading.Thread(target=self._run, name="autocastandreel-engine", daemon=True)
+        self._thread = threading.Thread(
+            target=self._run, name="autocastandreel-engine", daemon=True
+        )
 
     @property
     def events(self) -> Any:

@@ -54,7 +54,9 @@ class CGRect(ctypes.Structure):
 
 
 def host_app() -> str:
-    return _HOSTS.get(os.environ.get("TERM_PROGRAM", ""), "the app you started AutoCastAndReel from")
+    return _HOSTS.get(
+        os.environ.get("TERM_PROGRAM", ""), "the app you started AutoCastAndReel from"
+    )
 
 
 @cache

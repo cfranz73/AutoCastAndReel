@@ -101,7 +101,7 @@ def _platform_windows() -> list[WindowRef]:
 
 
 def list_windows() -> list[WindowRef]:
-    """The windows a user can pick: titled, big enough to be an app's, and not AutoCastAndReel's own."""
+    """The windows a user can pick: titled, big enough to be an app's, and not our own."""
     own = os.getpid()
     return [
         w

@@ -15,7 +15,12 @@ from collections.abc import Callable
 from typing import Any
 
 from autocastandreel.capture import WindowRef
-from autocastandreel.capture.choices import WindowChoice, window_choices, window_icon, window_snapshot
+from autocastandreel.capture.choices import (
+    WindowChoice,
+    window_choices,
+    window_icon,
+    window_snapshot,
+)
 from autocastandreel.errors import NotSupported
 from autocastandreel.gui import image
 

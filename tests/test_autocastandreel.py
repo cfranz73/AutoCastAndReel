@@ -103,8 +103,8 @@ def test_default_config_matches_code_defaults(tmp_path):
 
 def test_older_config_gains_new_settings_at_launch(tmp_path, monkeypatch):
     """A config from an older release gets every setting added since, with its comment from
-    default_config, the next time AutoCastAndReel starts. The user's values, comments and unknown keys
-    stay, a second start leaves the file alone, a file that does not parse is left for
+    default_config, the next time AutoCastAndReel starts. The user's values, comments and
+    unknown keys stay, a second start leaves the file alone, a file that does not parse is left for
     load_config to report, no file is created where there was none, and nothing is written if
     the merge would change a value already there."""
     monkeypatch.setenv("AUTOCASTANDREEL_HOME", str(tmp_path))
@@ -160,7 +160,8 @@ def test_older_config_gains_new_settings_at_launch(tmp_path, monkeypatch):
 
 
 def test_logging_works_without_stderr(tmp_path, monkeypatch):
-    """AutoCastAndReel-gui.exe is built without a console, so on Windows Python sets sys.stderr to None.
+    """AutoCastAndReel-gui.exe is built without a console, so on Windows Python sets
+    sys.stderr to None.
     Logging setup must not crash there, and the log file must still be written."""
     monkeypatch.setenv("AUTOCASTANDREEL_HOME", str(tmp_path))
     monkeypatch.setattr(sys, "stderr", None)
@@ -280,8 +281,8 @@ HEX_SYMBOLS = """\tkey <AE01> {\t[ 0x26, 0x31 ] };
 
 def test_window_picker_lists_every_window_guess_first(monkeypatch):
     """Every window is offered, largest first, with the title guess on top exactly once, even
-    when a browser tab shares the title; AutoCastAndReel's own window, tiny ones and untitled ones are
-    left out."""
+    when a browser tab shares the title; AutoCastAndReel's own window, tiny ones and untitled
+    ones are left out."""
     game = WindowRef("World of Warcraft", 77, 0, 0, 2560, 1440, handle=3)
     tab = WindowRef("World of Warcraft - Wowhead", 60, 0, 0, 3000, 2000, handle=4)
     term = WindowRef("Terminal", 50, 0, 0, 800, 500, handle=2)

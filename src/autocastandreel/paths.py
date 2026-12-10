@@ -6,6 +6,7 @@ Otherwise follow the OS convention via platformdirs.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
 from pathlib import Path
@@ -32,10 +33,8 @@ def _migrate_old_config(new_dir: Path) -> None:
     old_file = Path(platformdirs.user_config_dir(OLD_APP_NAME)) / "config.toml"
     if new_file.exists() or not old_file.is_file():
         return
-    try:
+    with contextlib.suppress(OSError):  # start with a fresh config rather than fail to start
         shutil.copy2(old_file, new_file)
-    except OSError:
-        pass  # start with a fresh config rather than fail to start
 
 
 def config_dir() -> Path:
