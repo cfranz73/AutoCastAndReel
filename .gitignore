@@ -7,8 +7,9 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Build. dist/ is still committed: it holds the Windows programs users download.
+# Build. The programs users download are on the Releases page, built by release.yml.
 build/
+dist/
 *.spec.bak
 .pytest_cache/
 
