@@ -84,6 +84,7 @@ class FishingEngine:
         preview_s: float = 0.0,
         zone: Region = FULL,
         auto_zone: bool = True,
+        lure_left_s: float = 0.0,
     ) -> None:
         self.cfg = cfg
         self.window = window
@@ -144,6 +145,9 @@ class FishingEngine:
         self._last_scores_sent = 0.0
         self._best_heard: tuple[str, float] = ("", -1.0)  # best clip score since the icon was found
         self._lure_at: float | None = None  # when the lure last finished applying
+        # A lure already on the pole at Start, with this many seconds left: none is put on until
+        # it runs out. The bot cannot see buffs, so the player says so.
+        self._lure_left_s = max(0.0, lure_left_s)
 
     # -- public ------------------------------------------------------------------------------
 
@@ -204,6 +208,8 @@ class FishingEngine:
         if self.started is None:
             self.started = now
             self._last_audio = now
+            if self._lure_left_s > 0:  # the next lure is due when the one on the pole runs out
+                self._lure_at = now + self._lure_left_s - self.cfg.game.lure_minutes * 60
             self.behavior.start(now)
         if self._stop:
             self._finish("user")
@@ -798,6 +804,7 @@ def build_engine(
     session_s: float | None = None,
     preview_s: float = 0.0,
     zone: Region = FULL,
+    lure_left_s: float = 0.0,
 ) -> FishingEngine:
     """Wire the real capturer, input device, audio source, detector, and matcher for `cfg`.
 
@@ -834,6 +841,7 @@ def build_engine(
         session_s=session_s,
         preview_s=preview_s,
         zone=zone,
+        lure_left_s=lure_left_s,
     )
 
 

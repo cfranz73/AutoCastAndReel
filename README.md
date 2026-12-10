@@ -122,7 +122,9 @@ In the game:
 
    `/use 16` puts the lure on the fishing pole in your main hand. The bot presses the key before
    its first cast and again every `lure_minutes` (default 10), when the buff runs out. If the lure
-   is not in your bags, the macro does nothing and fishing carries on.
+   is not in your bags, the macro does nothing and fishing carries on. If a lure is already on
+   the pole, Start asks how many minutes it has left (see the pole's tooltip) and puts no lure on
+   until it runs out; `AutoCastAndReel run --lure-left N` does the same from the terminal.
 
 
 **Note to Linux users**: On GNOME, the first synthetic key press opens a "Remote Desktop" dialog. Switch on *Allow Remote Interaction* and click *Share*. Until you do, key presses are silently dropped.
