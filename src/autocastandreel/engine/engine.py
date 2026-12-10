@@ -55,6 +55,7 @@ RESWEEP_AFTER_TIMEOUTS = 2  # icon timeouts in a row before the next cast measur
 JUMP_LANDING_S = (1.0, 1.5)  # Fishing cannot be cast mid-air; wait this long after a jump
 QUIT_WAIT_S = 30.0  # away from an inn, /quit counts down 20 s before the game closes
 MEASURE_AFTER_S = 1.5  # the bobber needs this long to land; no icon is measured sooner
+WIDE_AFTER_S = 0.5  # ...and no gear in the zone this long after that: look in the whole window
 FOCUS_WAIT_S = 1.0  # how long a focus request gets before it counts as turned down
 QUIT_TRIES = 3  # quit key presses before giving up on closing the game
 BUSY = (State.CASTING, State.WAIT_BITE, State.INTERACT)  # a cast in hand
@@ -172,6 +173,13 @@ class FishingEngine:
             left, top = min(left, z.left), min(top, z.top)
             right, bottom = max(right, z.right), max(bottom, z.bottom)
         self.zone = Region(left, top, right, bottom)
+
+    def _wide_now(self, now: float) -> bool:
+        """Whether this pass also looks outside the zone: right after a miss, and once the
+        bobber has had time to land without a gear showing in the zone."""
+        if not self.auto_zone or self.zone == FULL:
+            return False
+        return self._look_wide or now - self._t_cast >= MEASURE_AFTER_S + WIDE_AFTER_S
 
     def _search_zone(self) -> Region:
         """Where this cast looks: the zone, or the whole window right after a miss."""
@@ -355,9 +363,9 @@ class FishingEngine:
         zone = self.zone  # read once: the GUI may swap it mid-pass
         if self.search is not None:  # fast path: the last measured size
             _, m = self.search.step(frame, zone)
-            if not m.accepted(self.threshold) and self._look_wide:
-                # Not in the zone, and the last cast missed: look in the whole window, as a
-                # zone that was never narrowed does. The zone itself stays as it is.
+            if not m.accepted(self.threshold) and self._wide_now(now):
+                # Not in the zone: look in the whole window, as a zone that was never narrowed
+                # does, so a gear that landed outside is caught this cast. The zone stays.
                 wide = self.matcher.match(frame, FULL)
                 if wide.accepted(self.threshold):
                     m = wide

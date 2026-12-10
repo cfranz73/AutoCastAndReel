@@ -754,9 +754,9 @@ def test_icon_is_measured_only_once_the_bobber_can_be_there():
 
 def test_gear_is_looked_for_inside_the_search_zone_first():
     """The search zone limits where a gear is measured: inside the zone, where it is, and none
-    outside it. Cast by cast, a gear outside the zone is missed once; the next cast looks in the
-    whole window, finds it, and grows the zone to hold it. Dragging the zone cannot take it out
-    of the window or below its smallest size."""
+    outside it. Cast by cast, a gear outside the zone is found by a look in the whole window once
+    the bobber has landed, on the same cast, and the zone grows to hold it. Dragging the zone
+    cannot take it out of the window or below its smallest size."""
     templates = load_icon_templates()
     frame = np.full((540, 960, 3), (90, 60, 30), np.uint8)  # BGR: bluish water
     frame += np.random.default_rng(0).integers(0, 20, frame.shape, dtype=np.uint8)
@@ -786,7 +786,7 @@ def test_gear_is_looked_for_inside_the_search_zone_first():
     off = Region(0.0, 0.0, 0.4, 0.4)  # the pond's bobber is in the middle of the window
     pond, lines = _fish(BehaviorConfig(), 1, zone=off, calibrate=measure)
     first_f = next(i for i, line in enumerate(lines) if line.startswith("Pressed f"))
-    assert any(line.startswith("No gear icon within") for line in lines[:first_f])  # missed once
+    assert not any(line.startswith("No gear icon") for line in lines[:first_f])  # same cast
     z = pond.engine.zone
     assert z.left <= 0.5 <= z.right and z.top <= 0.5 <= z.bottom  # grown to hold the gear
     assert z.left <= off.left and z.top <= off.top  # and nothing of the old zone was lost
@@ -841,6 +841,7 @@ def test_zone_snaps_to_the_first_gear_then_only_grows():
     # a miss looks in the whole window on the next cast, but the zone itself stays
     off = Region(0.0, 0.0, 0.4, 0.4)
     pond = _Pond()
+    pond.match = lambda frame, region=None, full_width=None: IconMatch(0.0, 5, 5, 4, 1.0)
     pond.engine = FishingEngine(
         Config(game=GameConfig(), vision=VisionConfig(), audio=AudioConfig(), run=RunConfig(),
                behavior=BehaviorConfig()),
@@ -852,6 +853,7 @@ def test_zone_snaps_to_the_first_gear_then_only_grows():
     while not any(isinstance(e, ev.Timeout) for e in eng.events.queue):
         eng.step()
     assert eng.zone == off and eng._search_zone() == FULL  # looks everywhere, zone kept
+    assert eng._wide_now(eng._t_cast)  # from the very start of the next cast
 
     fixed, _ = _fish(BehaviorConfig(), 1, auto_zone=False)
     assert fixed.engine.zone == FULL
@@ -869,7 +871,8 @@ def test_scan_slower_than_the_icon_timeout_says_to_shrink_the_zone():
             pond.sleep(scan_s)
             return Calibration(icon_size_px=40, score=0.0, x=5, y=5)
 
-        off = Region(0.0, 0.0, 0.4, 0.4)  # the bobber is outside it: nothing is ever found
+        pond.match = lambda frame, region=None, full_width=None: IconMatch(0.0, 5, 5, 4, 1.0)
+        off = Region(0.0, 0.0, 0.4, 0.4)  # and nothing is ever found, inside it or out
         lines = _fish(BehaviorConfig(), 0.5, pond=pond, zone=off, calibrate=measure)[1]
         return [line for line in lines if line.startswith("No gear icon within")]
 
