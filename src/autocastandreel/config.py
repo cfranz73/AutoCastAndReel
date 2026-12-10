@@ -17,6 +17,7 @@ from tomlkit.items import Comment, Key, Table, Whitespace
 from autocastandreel import paths
 from autocastandreel.assets import default_config_path
 from autocastandreel.input.keys import is_supported_key
+from autocastandreel.vision.region import FULL, Region
 
 _LINE_RE = re.compile(r"\(at line (\d+), column \d+\)")
 
@@ -57,6 +58,8 @@ class GameConfig:
 @dataclass(frozen=True)
 class VisionConfig:
     match_width: int = 1920
+    remember_bdz: bool = False  # start every session with the last Bobber Detection Zone
+    bdz: str = ""  # that zone, "left,top,right,bottom" in fractions of the window; "" = none
 
 
 @dataclass(frozen=True)
@@ -108,6 +111,19 @@ _SECTIONS: dict[str, type] = {
     "run": RunConfig,
     "behavior": BehaviorConfig,
 }
+
+
+def parse_bdz(text: str) -> Region:
+    """A remembered BDZ ("left,top,right,bottom"); the whole window if there is none or it is
+    not a valid zone."""
+    try:
+        return Region(*(float(v) for v in text.split(",")))
+    except (TypeError, ValueError):
+        return FULL
+
+
+def format_bdz(zone: Region) -> str:
+    return ",".join(f"{v:.4f}" for v in (zone.left, zone.top, zone.right, zone.bottom))
 
 
 def ensure_config_file(path: Path | None = None) -> bool:

@@ -11,7 +11,7 @@ from typing import Any
 from loguru import logger
 
 from autocastandreel.audio import AudioUnavailable
-from autocastandreel.config import Config, load_config, save_config
+from autocastandreel.config import Config, format_bdz, load_config, parse_bdz, save_config
 from autocastandreel.engine import events as ev
 from autocastandreel.engine.state import State
 from autocastandreel.engine.thread import EngineThread
@@ -118,13 +118,13 @@ class Presenter:
         self.preview: ev.Preview | None = None
         self._before_pause: tuple[str, str, str] | None = None
         self.trace = ScoreTrace()
-        # Where the bot looks for the gear. Dragged on the live picture; kept until the app
-        # closes, never saved.
-        self.zone: Region = FULL
-        # The zone the user set (the whole window until dragged). Every Start begins from it:
-        # the bot snaps it to the first gear, grows it toward gears found outside it, and forgets
-        # what it learned on Stop.
-        self.limit: Region = FULL
+        # The zone the user set (the whole window until dragged), or the remembered BDZ. Every
+        # Start begins from it: the bot snaps it to the first gear and grows it toward gears
+        # found outside it. With remember_bdz on, what it learned is kept for the next session.
+        self.limit: Region = (
+            parse_bdz(self.cfg.vision.bdz) if self.cfg.vision.remember_bdz else FULL
+        )
+        self.zone: Region = self.limit  # where the bot looks now: dragged, or as it learns
 
     # -- config -----------------------------------------------------------------------------
 
@@ -152,6 +152,25 @@ class Presenter:
         self.reload()
         if minutes != self.cfg.game.session_minutes:  # saving rewrites the file; skip if unchanged
             save_config(replace(self.cfg, game=replace(self.cfg.game, session_minutes=minutes)))
+            self.reload()
+
+    def save_remember_bdz(self, on: bool) -> None:
+        """Remember the BDZ between sessions, starting with the one shown now; or forget it."""
+        self.reload()
+        bdz = format_bdz(self.zone) if on else ""
+        vision = replace(self.cfg.vision, remember_bdz=on, bdz=bdz)
+        if vision != self.cfg.vision:
+            save_config(replace(self.cfg, vision=vision))
+            self.reload()
+
+    def _remember_zone(self) -> None:
+        """A session ended: keep its BDZ for the next one, in this run and the next launch."""
+        self.limit = self.zone
+        self.reload()
+        if self.cfg.vision.remember_bdz and self.cfg.vision.bdz != format_bdz(self.zone):
+            save_config(
+                replace(self.cfg, vision=replace(self.cfg.vision, bdz=format_bdz(self.zone)))
+            )
             self.reload()
 
     def save_background(self, on: bool) -> None:
@@ -269,6 +288,8 @@ class Presenter:
             self.zone = getattr(self._thread.engine, "zone", self.zone)  # it learns the zone
             if not self._thread.is_alive() and q.empty():
                 self._thread = None
+                if self.cfg.vision.remember_bdz:
+                    self._remember_zone()
         if self.preview is not None and self.preview.scan is not None and not self.running:
             self.preview = replace(self.preview, scan=None)  # stopped mid-scan: no bar left up
         while True:

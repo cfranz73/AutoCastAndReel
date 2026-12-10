@@ -9,7 +9,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from autocastandreel import __version__, paths
+from autocastandreel import APP_VERSION, paths
 from autocastandreel.capture import linux_hyprland, linux_x11, macos
 
 Level = Literal["ok", "warn", "fail"]
@@ -50,7 +50,7 @@ def probe_system() -> ProbeResult:
     detail = (
         f"{platform.system()} {platform.machine()}, "
         f"Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}, "
-        f"AutoCastAndReel {__version__}, log {paths.log_file()}"
+        f"AutoCastAndReel {APP_VERSION}, log {paths.log_file()}"
     )
     return ProbeResult("system", "ok", detail)
 

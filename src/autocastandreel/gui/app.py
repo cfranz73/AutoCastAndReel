@@ -6,7 +6,7 @@ import contextlib
 import gc
 import sys
 
-from autocastandreel import __version__
+from autocastandreel import APP_VERSION
 from autocastandreel.assets import app_icon_ico_path, app_icon_path
 from autocastandreel.gui.console_page import ConsolePage
 from autocastandreel.gui.fish_page import FishPage
@@ -25,7 +25,7 @@ class App:
         self.p = presenter or Presenter()
         _set_taskbar_identity()
         self.root = tb.Window(
-            themename="bootstrap-dark", title=f"AutoCastAndReel {__version__}", minsize=(900, 760)
+            themename="bootstrap-dark", title=f"AutoCastAndReel {APP_VERSION}", minsize=(900, 760)
         )
         self._set_icon()
         nb = tb.Notebook(self.root)

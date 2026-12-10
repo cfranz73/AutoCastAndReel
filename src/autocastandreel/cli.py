@@ -6,7 +6,7 @@ from pathlib import Path
 
 import typer
 
-from autocastandreel import __version__
+from autocastandreel import APP_VERSION
 from autocastandreel.commands._common import fail
 
 _STDERR_FORMAT = "<level>{level: <7}</level> {message}"
@@ -22,7 +22,7 @@ app = typer.Typer(
 
 def _version_callback(value: bool) -> None:
     if value:
-        typer.echo(f"AutoCastAndReel {__version__}")
+        typer.echo(f"AutoCastAndReel {APP_VERSION}")
         raise typer.Exit()
 
 

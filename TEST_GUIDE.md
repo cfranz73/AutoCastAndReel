@@ -14,7 +14,7 @@ Launch: `cd "D:\Coding Projects\AutoCastAndReel"` then `<python> -m autocastandr
 | State badge | IDLE, CASTING, WAIT_BITE, INTERACT, PAUSED, STOPPED |
 | **Did / Next** lines | What the bot just did and what it is waiting for |
 | Stats line | `casts N, catches N, misses N, bites N, mm:ss` |
-| Live picture + yellow zone | What the bot sees; the gear icon must be inside the zone |
+| Live picture + green Bobber Detection Zone (BDZ) | What the bot sees; the gear icon must be inside the zone |
 | Score graph | Bite-score over time against the threshold line (default 0.66) |
 | Log pane (right) | One line per event; the strings below are exact |
 | Log file | First line of `AutoCastAndReel doctor` shows its path |
@@ -35,7 +35,7 @@ Setup: WoW open, at water, `/console SoftTargetIconGameObject 1` typed, pole equ
    - `Measured the gear icon at N px (score X)` on the first cast, then `Gear icon detected at (x, y), score X` on later casts.
    - Pass criteria from the code: a real gear scores about **0.80 to 0.95**. Below 0.75 is treated as not found.
 3. Failure strings:
-   - `No gear icon within 4 s; recasting`: icon not visible. Check the console command, that the bobber is inside the yellow zone, and that the UI scale is not hiding the icon. Two of these in a row make the bot re-measure the icon size.
+   - `No gear icon within 4 s; recasting`: icon not visible. Check the console command, that the bobber is inside the green BDZ, and that the UI scale is not hiding the icon. Two of these in a row make the bot re-measure the icon size.
 4. Resolution note: the code says 1080p draws the icon at about 21 px and 720p is out of scope. Record your resolution. PASS/FAIL
 
 ## Stage C. Bite detection (audio)

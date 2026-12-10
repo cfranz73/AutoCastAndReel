@@ -14,13 +14,14 @@ from autocastandreel.gui.score_graph import FONT, GRID, MUTED, SURFACE
 from autocastandreel.vision.region import Region
 
 WIDTH, HEIGHT = 640, 360  # the size asked for; the layout gives more as the window grows
-ZONE_COLOR = "#ffc107"  # bootstrap warning yellow: shows on water, grass and the dark UI
+ZONE_COLOR = "#00ff00"  # pure green: shows on water and the dark UI
 ZONE_STOPPED = "#9aa0a6"  # grey: the bot is stopped and the zone cannot be dragged
-ZONE_NAME = "Icon detection zone"
+ZONE_NAME = "Bobber Detection Zone (BDZ)"
 GEAR_COLOR = "#00c800"  # the gear the bot is following
 MATCH_COLOR = "#ff8c00"  # the best match so far, while it is still looking
 SCAN_BAR = 6  # px height of the scan bar along the zone's bottom edge
-HANDLE = 12  # px side of a corner handle
+HANDLE = 9  # px side of a corner handle
+ZONE_WIDTH = 1  # px of the zone's border
 GRAB = 14  # px around a corner that still takes hold of it
 CURSORS = {"nw": "top_left_corner", "ne": "top_right_corner", "sw": "bottom_left_corner",
            "se": "bottom_right_corner", "move": "fleur"}  # fmt: skip
@@ -106,7 +107,7 @@ class LivePicture:
         x1, y1 = px + min(w - 2, zx1), py + min(h - 2, zy1)
         color = ZONE_COLOR if self._running else ZONE_STOPPED
         c = self.canvas
-        c.create_rectangle(x0, y0, x1, y1, outline=color, width=2, tags="mark")
+        c.create_rectangle(x0, y0, x1, y1, outline=color, width=ZONE_WIDTH, tags="mark")
         for cx, sx in ((x0, 1), (x1, -1)):
             for cy, sy in ((y0, 1), (y1, -1)):
                 c.create_rectangle(
@@ -123,7 +124,7 @@ class LivePicture:
             )  # fmt: skip
             c.create_text(
                 xa + 2, y - 4, anchor="sw", fill=color, tags="mark", font=FONT,
-                text=f"Scanning the zone for the gear: {scan:.0%}",
+                text=f"Scanning the BDZ for the gear: {scan:.0%}",
             )  # fmt: skip
         if self._named:
             c.create_text(

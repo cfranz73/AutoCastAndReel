@@ -21,6 +21,10 @@ lure_minutes = 10.0
 [vision]
 # Frames wider than this are downscaled before matching.
 match_width = 1920
+# true = remember the last Bobber Detection Zone (BDZ) and start every session with it.
+remember_bdz = false
+# The remembered BDZ as left,top,right,bottom fractions of the game window. Written by the app.
+bdz = ""
 
 [audio]
 # The bot hears only the app of the game window you pick (Linux PipeWire, Windows 10 2004+), so
