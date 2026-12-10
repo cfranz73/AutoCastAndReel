@@ -55,6 +55,7 @@ RESWEEP_AFTER_TIMEOUTS = 2  # icon timeouts in a row before the next cast measur
 JUMP_LANDING_S = (1.0, 1.5)  # Fishing cannot be cast mid-air; wait this long after a jump
 QUIT_WAIT_S = 30.0  # away from an inn, /quit counts down 20 s before the game closes
 MEASURE_AFTER_S = 1.5  # the bobber needs this long to land; no icon is measured sooner
+WIDE_AFTER_S = 0.5  # ...and no gear in the zone this long after that: look in the whole window
 FOCUS_WAIT_S = 1.0  # how long a focus request gets before it counts as turned down
 QUIT_TRIES = 3  # quit key presses before giving up on closing the game
 BUSY = (State.CASTING, State.WAIT_BITE, State.INTERACT)  # a cast in hand
@@ -98,10 +99,11 @@ class FishingEngine:
         self.matcher = matcher
         self.search = IconSearch(self.matcher, self.threshold) if self.matcher else None
         self._sweeping = True
-        self.zone = zone  # where a new gear is looked for; shrinks to where gears were seen
+        # Where a gear is looked for, and the box the Fish tab draws. From the whole window it
+        # snaps to the first gear found; after that it only grows, toward gears found outside it.
+        self.zone = zone
         self.auto_zone = auto_zone
-        self._limit = zone  # the zone as set from outside: the learned one never leaves it
-        self._seen: tuple[float, float, float, float] | None = None  # box of every gear so far
+        self._look_wide = False  # a cast missed the gear: the next one looks in the whole window
         # The live picture: the newest one only, replaced every `preview_s` (0 = never). Whoever
         # shows it reads this; pictures are not events and never queue up.
         self.preview: ev.Preview | None = None
@@ -149,39 +151,39 @@ class FishingEngine:
         self._stop = True
 
     def set_zone(self, zone: Region) -> None:
-        """Look for the gear only inside `zone` from now on; safe to call from another thread.
-        The learned zone starts over inside it."""
-        self._limit = zone
-        self._seen = None
+        """Look for the gear inside `zone` from now on; safe to call from another thread. The
+        zone grows from there as gears are found outside it."""
+        self._look_wide = False
         self.zone = zone
 
     def _learn_zone(self, frame: np.ndarray, m: Any) -> None:
-        """Shrink the zone to a box around every gear found so far, plus some room. It only
-        grows with a new far-off gear, so after enough casts it stops changing."""
+        """Grow the zone just enough to hold the gear found at `m`, with a gear's width of room
+        on every side. From the whole window it snaps to that box instead. It never shrinks and
+        never goes back to the whole window, so once the landings repeat it stops changing."""
         if not self.auto_zone:
             return
         h, w = frame.shape[:2]
-        pad = max(1.5 * m.size, 0.02 * min(w, h))
+        pad = max(1.5 * m.size, 0.02 * min(w, h))  # from the gear's centre: half a gear + one
         left, top = clamp((m.x - pad) / w, 0.0, 1.0), clamp((m.y - pad) / h, 0.0, 1.0)
         right, bottom = clamp((m.x + pad) / w, 0.0, 1.0), clamp((m.y + pad) / h, 0.0, 1.0)
-        if self._seen is not None:
-            left, top = min(left, self._seen[0]), min(top, self._seen[1])
-            right, bottom = max(right, self._seen[2]), max(bottom, self._seen[3])
-        left, right = _at_least(left, right, 0.0, 1.0)  # widened before it is kept, so the
-        top, bottom = _at_least(top, bottom, 0.0, 1.0)  # learned zone only ever grows
-        self._seen = (left, top, right, bottom)
-        lim = self._limit
-        left, top = max(left, lim.left), max(top, lim.top)
-        right, bottom = min(right, lim.right), min(bottom, lim.bottom)
-        left, right = _at_least(left, right, lim.left, lim.right)
-        top, bottom = _at_least(top, bottom, lim.top, lim.bottom)
+        left, right = _at_least(left, right, 0.0, 1.0)
+        top, bottom = _at_least(top, bottom, 0.0, 1.0)
+        z = self.zone
+        if z != FULL:  # grow: the box around this gear joins the zone
+            left, top = min(left, z.left), min(top, z.top)
+            right, bottom = max(right, z.right), max(bottom, z.bottom)
         self.zone = Region(left, top, right, bottom)
 
-    def _widen_zone(self) -> None:
-        """A gear did not show inside the learned zone: look in the whole set zone next cast.
-        What was seen is kept, so the learned zone grows to take in the new place."""
-        if self.auto_zone:
-            self.zone = self._limit
+    def _wide_now(self, now: float) -> bool:
+        """Whether this pass also looks outside the zone: right after a miss, and once the
+        bobber has had time to land without a gear showing in the zone."""
+        if not self.auto_zone or self.zone == FULL:
+            return False
+        return self._look_wide or now - self._t_cast >= MEASURE_AFTER_S + WIDE_AFTER_S
+
+    def _search_zone(self) -> Region:
+        """Where this cast looks: the zone, or the whole window right after a miss."""
+        return FULL if self._look_wide else self.zone
 
     def run(self) -> None:
         self.capturer.open(self.window)
@@ -361,12 +363,19 @@ class FishingEngine:
         zone = self.zone  # read once: the GUI may swap it mid-pass
         if self.search is not None:  # fast path: the last measured size
             _, m = self.search.step(frame, zone)
+            if not m.accepted(self.threshold) and self._wide_now(now):
+                # Not in the zone: look in the whole window, as a zone that was never narrowed
+                # does, so a gear that landed outside is caught this cast. The zone stays.
+                wide = self.matcher.match(frame, FULL)
+                if wide.accepted(self.threshold):
+                    m = wide
             if m.accepted(self.threshold):
                 self._icon_timeouts = 0
                 self._sweeping = False
                 self._found(frame, m)
                 return
             self._note_candidate(m)
+        zone = self._search_zone()  # a measurement after a miss scans the whole window
         landed = now - self._t_cast >= MEASURE_AFTER_S
         if landed and (self._sweeping or self.search is None):
             began = self._clock()
@@ -399,7 +408,8 @@ class FishingEngine:
                 )
             self._emit(ev.Timeout(self._t(), "icon", self.cfg.run.icon_timeout_s, detail))
             self._icon_timeouts += 1
-            self._widen_zone()
+            if self.auto_zone:  # the gear may have landed outside the zone: look everywhere
+                self._look_wide = True  # next cast, without changing the zone itself
             if self._icon_timeouts >= RESWEEP_AFTER_TIMEOUTS:
                 self._sweeping = True
             self._miss(f"No gear icon: {detail}" if detail else "No gear icon over the bobber")
@@ -428,6 +438,7 @@ class FishingEngine:
         self._emit(ev.Calibrated(self._t(), int(cal.icon_size_px), float(cal.score)))
 
     def _found(self, frame: np.ndarray, m: Any) -> None:
+        self._look_wide = False
         self._icon_xy = (m.x, m.y)
         self._icon_size = m.size
         self._learn_zone(frame, m)
