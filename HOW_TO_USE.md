@@ -83,5 +83,5 @@ The log file location is the first line of `AutoCastAndReel doctor`.
 ## Honest limits
 
 The bite-sound and icon thresholds were tuned on the original author's setup. Your resolution, UI scale
-and sound mix may need small adjustments. The bot has been unit-tested (24 tests pass) but has **not** been
+and sound mix may need small adjustments. The bot has been unit-tested (25 tests pass) but has **not** been
 run against the live game by me.

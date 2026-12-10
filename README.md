@@ -7,9 +7,8 @@
 
 
 <p>
-  <a href="https://github.com/rsamf/wow-fishing-forever/actions/workflows/ci.yml"><img src="https://github.com/rsamf/wow-fishing-forever/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://github.com/rsamf/wow-fishing-forever/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rsamf/wow-fishing-forever.svg" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/endpoint?url=https://gittokens.rsamf.com/badge/rsamf/wow-fishing-forever" alt="tokens" />
+  <a href="https://github.com/cfranz73/AutoCastAndReel/actions/workflows/ci.yml"><img src="https://github.com/cfranz73/AutoCastAndReel/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/cfranz73/AutoCastAndReel/blob/main/LICENSE"><img src="https://img.shields.io/github/license/cfranz73/AutoCastAndReel.svg" alt="License: MIT" /></a>
 </p>
 
 <p>
@@ -25,8 +24,9 @@
 </p>
 </div>
 
-AutoCastAndReel is a fishing bot for **World of Warcraft: Forever**, successor to the 2019
-[wow-fishing-bot](https://github.com/rsamf/wow-fishing-forever/tree/60d0710), now with many improvements, so you can now fish *forever*. It watches the
+AutoCastAndReel is a fishing bot for **World of Warcraft: Forever**. It is a fork of
+[wow-fishing-forever](https://github.com/rsamf/wow-fishing-forever), itself the successor to the 2019
+[wow-fishing-bot](https://github.com/rsamf/wow-fishing-forever/tree/60d0710). It watches the
 game window for the built-in interact icon over your bobber, listens to the game's own splash
 sound for the bite, and presses your Interact key.
 
@@ -67,8 +67,8 @@ Verify downloads against `SHA256SUMS.txt` from the same release.
 
 Clone and run in place:
 
-    git clone https://github.com/rsamf/wow-fishing-forever
-    cd wow-fishing-forever
+    git clone https://github.com/cfranz73/AutoCastAndReel
+    cd AutoCastAndReel
     uv sync --group dev
     uv run AutoCastAndReel doctor
 
@@ -106,7 +106,10 @@ window, not yet in WoW on a real Mac. Please open an issue if it misbehaves.
 In the game:
 
 1. *Options > Gameplay > Controls*: enable **Auto Loot**.
-2. *Options > Keybindings > Targeting*: bind **Interact With Target**. AutoCastAndReel assumes `f`.
+2. *Options*: turn on **Enable Interact Key**. Then in *Options > Keybindings > Targeting*, bind
+   **Interact With Target**. AutoCastAndReel assumes `f`. In WoW: Forever the gold gear only
+   shows over the bobber without the mouse when the Interact Key is on, and the bot cannot work
+   without the gear.
 3. Put **Fishing** on an action bar key. AutoCastAndReel assumes `1`.
 4. Type `/console SoftTargetIconGameObject 1` once. This shows the gold gear icon over your
    bobber whenever it is close enough to interact with.

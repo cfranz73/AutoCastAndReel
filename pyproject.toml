@@ -28,7 +28,7 @@ train = []
 AutoCastAndReel = "autocastandreel.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/rsamf/wow-fishing-forever"
+Homepage = "https://github.com/cfranz73/AutoCastAndReel"
 
 [dependency-groups]
 dev = [
