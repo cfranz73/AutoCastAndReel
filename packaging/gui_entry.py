@@ -1,4 +1,7 @@
-"""Entry point for the windowed `AutoCastAndReel-gui` executable: `AutoCastAndReel gui`, no console."""
+"""Entry point for the windowed `AutoCastAndReel-gui` executable.
+
+Runs `AutoCastAndReel gui` with no console.
+"""
 
 import sys
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import gc
 import sys
 
@@ -58,10 +59,8 @@ class App:
         except tk.TclError:
             pass
         if sys.platform == "win32":
-            try:
+            with contextlib.suppress(tk.TclError):
                 self.root.iconbitmap(default=str(app_icon_ico_path()))
-            except tk.TclError:
-                pass
         # ttkbootstrap can set its own icon once the window is idle; set ours again after that.
         self.root.after(250, self._set_icon_again)
 

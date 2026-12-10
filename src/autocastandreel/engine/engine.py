@@ -28,6 +28,7 @@ from autocastandreel.engine.behavior import Behavior
 from autocastandreel.engine.state import State
 from autocastandreel.vision.matcher import ICON_THRESHOLD, IconMatch, shrunk
 from autocastandreel.vision.region import FULL, Region, clamp
+from autocastandreel.vision.search import IconSearch
 
 MIN_ZONE_SIDE = 0.15  # the learned zone is never narrower than this, as a fraction of the frame
 
@@ -40,7 +41,7 @@ def _at_least(lo: float, hi: float, floor: float, ceil: float) -> tuple[float, f
     mid = (lo + hi) / 2
     lo = clamp(mid - need / 2, floor, ceil - need)
     return lo, lo + need
-from autocastandreel.vision.search import IconSearch
+
 
 PREVIEW_WIDTH = 1280  # the live picture's width; the GUI scales it to the room it has
 AUDIO_BLOCK = 1024

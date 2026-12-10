@@ -108,7 +108,7 @@ class FishPage:
         self.did.configure(text=f"Did: {view.did}")
         m = STATS_RE.search(view.stats)
         if m:
-            for name, value in zip(COUNTERS, m.groups()):
+            for name, value in zip(COUNTERS, m.groups(), strict=False):
                 self.counters[name].configure(text=f"{name}: {value}")
         self.start.configure(state="disabled" if view.running else "normal")
         self.stop.configure(state="normal" if view.running else "disabled")
