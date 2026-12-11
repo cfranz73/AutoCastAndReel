@@ -71,6 +71,11 @@ class Caught(Event):
 
 
 @dataclass(frozen=True)
+class LootError(Event):
+    in_a_row: int  # catches in a row that brought a red error line (full bags)
+
+
+@dataclass(frozen=True)
 class Timeout(Event):
     what: str  # "icon" | "bite" | "loot"
     after_s: float
@@ -129,4 +134,4 @@ class Error(Event):
 
 @dataclass(frozen=True)
 class Stopped(Event):
-    reason: str  # "user" | "session limit" | "error"
+    reason: str  # "user" | "session limit" | "bags full" | "error"

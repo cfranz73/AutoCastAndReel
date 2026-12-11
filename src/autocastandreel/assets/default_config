@@ -55,6 +55,9 @@ lure_cast_s = 6.0
 # front, presses Interact, loots, casts again and gives focus back. Needs "Sound in Background"
 # on in the game. false = the bot pauses whenever the game is not the focused window.
 background = false
+# true = stop fishing when the bags are full: after two catches in a row that each bring up
+# WoW's red error line ("Inventory is full.") at the top of the screen.
+stop_when_bags_full = false
 
 [behavior]
 # Variations so the bot does not keep the exact same rhythm. All of them are off by default.
