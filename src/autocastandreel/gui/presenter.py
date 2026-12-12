@@ -46,6 +46,8 @@ def describe(event: ev.Event) -> str:
             return f"Pressed {key} to interact"
         case ev.Caught():
             return "Caught something; the bobber is gone"
+        case ev.LootError(in_a_row=n):
+            return f"A red error line came up after the catch ({n} in a row); bags full?"
         case ev.Timeout(what="icon", after_s=s, detail=detail) if detail:
             return f"No gear icon within {s:g} s: {detail}; recasting"
         case ev.Timeout(what="icon", after_s=s):
@@ -171,6 +173,13 @@ class Presenter:
             save_config(
                 replace(self.cfg, vision=replace(self.cfg.vision, bdz=format_bdz(self.zone)))
             )
+            self.reload()
+
+    def save_stop_when_bags_full(self, on: bool) -> None:
+        """Whether the bot stops once the bags are full; used from the next Start."""
+        self.reload()
+        if on != self.cfg.run.stop_when_bags_full:
+            save_config(replace(self.cfg, run=replace(self.cfg.run, stop_when_bags_full=on)))
             self.reload()
 
     def save_background(self, on: bool) -> None:

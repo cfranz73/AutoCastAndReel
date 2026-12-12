@@ -79,6 +79,7 @@ class RunConfig:
     key_hold_ms: int = 60
     lure_cast_s: float = 6.0
     background: bool = False  # fish while another window has focus, borrowing it per fish
+    stop_when_bags_full: bool = False  # stop once loots keep failing with a red error line
 
 
 @dataclass(frozen=True)

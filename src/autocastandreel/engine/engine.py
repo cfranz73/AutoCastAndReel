@@ -26,6 +26,7 @@ from autocastandreel.config import Config
 from autocastandreel.engine import events as ev
 from autocastandreel.engine.behavior import Behavior
 from autocastandreel.engine.state import State
+from autocastandreel.vision.errors import ERROR_BAND, new_red_error
 from autocastandreel.vision.matcher import ICON_THRESHOLD, IconMatch, shrunk
 from autocastandreel.vision.region import FULL, Region, clamp
 from autocastandreel.vision.search import IconSearch
@@ -58,6 +59,8 @@ MEASURE_AFTER_S = 1.5  # the bobber needs this long to land; no icon is measured
 WIDE_AFTER_S = 0.5  # ...and no gear in the zone this long after that: look in the whole window
 FOCUS_WAIT_S = 1.0  # how long a focus request gets before it counts as turned down
 QUIT_TRIES = 3  # quit key presses before giving up on closing the game
+BAGS_FULL_AFTER = 2  # catches in a row with a new red error line before the bags count as full
+BAGS_CHECK_S = 1.0  # how long after a catch the red error line is looked for
 BUSY = (State.CASTING, State.WAIT_BITE, State.INTERACT)  # a cast in hand
 
 
@@ -145,6 +148,8 @@ class FishingEngine:
         self._last_scores_sent = 0.0
         self._best_heard: tuple[str, float] = ("", -1.0)  # best clip score since the icon was found
         self._lure_at: float | None = None  # when the lure last finished applying
+        self._error_before: np.ndarray | None = None  # the error band just before Interact
+        self._full_loots = 0  # catches in a row that brought a red error line
         # A lure already on the pole at Start, with this many seconds left: none is put on until
         # it runs out. The bot cannot see buffs, so the player says so.
         self._lure_left_s = max(0.0, lure_left_s)
@@ -481,6 +486,8 @@ class FishingEngine:
                 self._pause(State.WAIT_BITE)
                 return
             key = self.cfg.game.interact_key
+            if self.cfg.run.stop_when_bags_full:
+                self._error_before = self._grab_error_band()
             self._press(key, "bite")
             self._t_interact = self._clock()
             self._last_box_grab = -math.inf
@@ -509,11 +516,43 @@ class FishingEngine:
                 self.stats.bites_heard, self._elapsed(),
             )  # fmt: skip
             self._emit(ev.Caught(self._t()))
+            if self._bags_full():
+                self._change(
+                    State.IDLE,
+                    f"Bags full: {BAGS_FULL_AFTER} catches in a row brought a red error line",
+                    "Stopping",
+                )
+                self._finish("bags full")
+                return
             self._pause_then_idle("Caught something; the bobber is gone")
             return
         if now - self._t_interact > self.cfg.run.loot_timeout_s:
             self._emit(ev.Timeout(self._t(), "loot", self.cfg.run.loot_timeout_s))
             self._miss("The bobber did not go away after Interact")
+
+    # -- full bags ---------------------------------------------------------------------------
+
+    def _grab_error_band(self) -> np.ndarray:
+        """The top-middle band of the window where WoW prints its red error lines."""
+        x0, y0, x1, y1 = ERROR_BAND.to_box(self.window.width, self.window.height)
+        return self.capturer.grab((x0, y0, x1 - x0, y1 - y0))
+
+    def _bags_full(self) -> bool:
+        """After a catch, with the option on: look for a new red error line for BAGS_CHECK_S.
+        True once BAGS_FULL_AFTER catches in a row brought one (Auto Loot failed each time)."""
+        before, self._error_before = self._error_before, None
+        if not self.cfg.run.stop_when_bags_full or before is None:
+            return False
+        deadline = self._clock() + BAGS_CHECK_S
+        failed = False
+        while not failed and not self._stop and self._clock() < deadline:
+            failed = new_red_error(before, self._grab_error_band())
+            if not failed:
+                self._sleep(SLEEP_SLICE_S)
+        self._full_loots = self._full_loots + 1 if failed else 0
+        if failed:
+            self._emit(ev.LootError(self._t(), self._full_loots))
+        return self._full_loots >= BAGS_FULL_AFTER
 
     # -- lure --------------------------------------------------------------------------------
 

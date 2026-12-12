@@ -1080,3 +1080,43 @@ def test_version_label_and_remembered_bobber_detection_zone(tmp_path, monkeypatc
     p.save_remember_bdz(False)
     assert p.cfg.vision.bdz == ""
     assert Presenter(build_engine=build).limit == FULL
+
+
+def test_stops_when_bags_are_full_only_when_asked():
+    """WoW's red error line ("Inventory is full.") is told apart from red already on screen.
+    With "stop when bags are full" on, two catches in a row that bring a new red error line
+    stop the bot ("bags full"); one alone does not. With it off, the bot keeps fishing."""
+    import cv2
+
+    from autocastandreel.vision.errors import ERROR_BAND, new_red_error
+
+    water = np.full((120, 480, 3), (90, 60, 30), np.uint8)
+    error = water.copy()
+    cv2.putText(
+        error, "Inventory is full.", (90, 60), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (26, 26, 255), 2
+    )
+    assert new_red_error(water, error) and not new_red_error(water, water)
+    assert not new_red_error(error, error)  # red already there before: nothing new
+
+    class FullPond(_Pond):
+        def __init__(self, full_from: int) -> None:
+            super().__init__()
+            self.full_from = full_from  # the catch from which Auto Loot fails
+
+        def grab(self, box=None) -> np.ndarray:
+            looted = sum(k == "f" for _, k, _ in self.pressed)
+            last = self.pressed[-1][1] if self.pressed else ""
+            x0, y0, x1, y1 = ERROR_BAND.to_box(10, 10)  # the pond's window is 10x10
+            band = box == (x0, y0, x1 - x0, y1 - y0)
+            if band and last == "f" and looted >= self.full_from:
+                return np.full((10, 10, 3), (26, 26, 255), np.uint8)  # the red line is up
+            return super().grab(box)
+
+    on = RunConfig(stop_when_bags_full=True)
+    pond, lines = _fish(BehaviorConfig(), 2, pond=FullPond(full_from=3), run=on)
+    assert pond.engine.state is State.STOPPED and lines[-1] == "Stopped (bags full)"
+    assert pond.engine.stats.catches == 4  # the 3rd and 4th catch failed to loot
+    assert sum("red error line" in line for line in lines) >= 2
+
+    pond, lines = _fish(BehaviorConfig(), 2, pond=FullPond(full_from=3))
+    assert pond.engine.state is not State.STOPPED and pond.engine.stats.catches > 4

@@ -18,6 +18,12 @@ CHECKLIST = (
     "     when the time limit below runs out, the bot presses it to close the game.\n"
     "Then press Start on the Fish tab. Nothing below needs setting up first."
 )
+BAGS_FULL_HELP = (
+    "The bot cannot see your bags. When they are full, Auto Loot fails and WoW shows a red "
+    '"Inventory is full." line at the top of the screen. The bot watches for a new red line '
+    "there right after each catch, and stops after two catches in a row bring one. Keep WoW's "
+    "error messages on, and keep red objects away from the top middle of the screen."
+)
 LURE_HINT = (
     "Optional. A macro like /use Shiny Bauble + /use 16 that puts a lure on the pole; it is "
     "pressed before the first cast (unless Start is told one is already on) and again whenever "
@@ -97,6 +103,21 @@ class SetupPage:
         )
         self.limit_note = tb.Label(limit, text="")
         self.limit_note.pack(side="left")
+
+        full = tb.Labelframe(f, text="Full bags", padding=8)
+        full.pack(fill="x", pady=4)
+        self.bags_full = tb.BooleanVar(value=presenter.cfg.run.stop_when_bags_full)
+        tb.Checkbutton(
+            full,
+            text="Stop when bags are full",
+            variable=self.bags_full,
+            command=self._save_bags_full,
+        ).pack(side="left")
+        bags_help = tb.Label(full, text="?", bootstyle="inverse-info", padding=(6, 0))
+        bags_help.pack(side="left", padx=8)
+        ToolTip(bags_help, text=BAGS_FULL_HELP, wraplength=HELP_WRAP_PX)
+        self.bags_full_note = tb.Label(full, text="")
+        self.bags_full_note.pack(side="left")
 
         background = tb.Labelframe(f, text="Fishing in the background", padding=8)
         background.pack(fill="x", pady=4)
@@ -197,6 +218,13 @@ class SetupPage:
         self.p.save_remember_bdz(on)
         self.bdz_note.configure(
             text="saved on; the BDZ is kept when a session ends" if on else "saved off"
+        )
+
+    def _save_bags_full(self) -> None:
+        on = bool(self.bags_full.get())
+        self.p.save_stop_when_bags_full(on)
+        self.bags_full_note.configure(
+            text=f"saved {'on' if on else 'off'}; used from the next Start"
         )
 
     def _save_background(self) -> None:
