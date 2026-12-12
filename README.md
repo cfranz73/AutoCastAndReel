@@ -44,14 +44,13 @@ sound for the bite, and presses your Interact key.
 > to scan for open window titles or process names. They can discover this project and ban "AutoCastAndReel*".
 > Thus, it is recommended that you clone, rename the window title and process, and run the python, itself.
 
-The Windows 10/11 (x86_64) programs are in the [`dist`](dist) folder of this repository:
+Download the programs from the [Releases](https://github.com/cfranz73/AutoCastAndReel/releases)
+page. Each release has builds for Windows 10/11 (x86_64), macOS (Apple silicon) and Linux (x86_64):
 
 | file | what it is |
 |---|---|
-| `dist/AutoCastAndReel-gui.exe` | the window app (run this one) |
-| `dist/AutoCastAndReel.exe` | the command-line version |
-
-To get everything at once, click **Code**, then **Download ZIP**, and unzip it.
+| `AutoCastAndReel-gui-<version>-<platform>` | the window app (run this one) |
+| `AutoCastAndReel-<version>-<platform>` | the command-line version |
 
 The executables are not code-signed, so the first launch needs one extra step:
 
