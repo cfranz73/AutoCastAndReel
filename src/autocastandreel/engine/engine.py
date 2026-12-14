@@ -85,6 +85,7 @@ class FishingEngine:
         box_interval_s: float = 0.25,
         lost_after: int = 3,
         preview_s: float = 0.0,
+        preview_width: int = PREVIEW_WIDTH,
         zone: Region = FULL,
         auto_zone: bool = True,
         lure_left_s: float = 0.0,
@@ -111,7 +112,8 @@ class FishingEngine:
         # The live picture: the newest one only, replaced every `preview_s` (0 = never). Whoever
         # shows it reads this; pictures are not events and never queue up.
         self.preview: ev.Preview | None = None
-        self.preview_s = preview_s
+        self.preview_s = preview_s  # both may be changed while the bot runs (Setup tab)
+        self.preview_width = preview_width  # pictures are shrunk to this width; 0 = never
         self._last_preview = -math.inf
         self._candidate: IconMatch | None = None  # while a gear is looked for: the best match yet
         self._scan_s = 0.0  # this cast's longest scan for the gear's size
@@ -702,7 +704,8 @@ class FishingEngine:
                 frame = self.capturer.grab()
             except Exception:
                 return
-        scale = min(1.0, PREVIEW_WIDTH / frame.shape[1])
+        width = self.preview_width
+        scale = min(1.0, width / frame.shape[1]) if width else 1.0
         frame = shrunk(frame, scale)
         box = score = None
         if self._icon_xy is not None:
@@ -842,6 +845,7 @@ def build_engine(
     *,
     session_s: float | None = None,
     preview_s: float = 0.0,
+    preview_width: int = PREVIEW_WIDTH,
     zone: Region = FULL,
     lure_left_s: float = 0.0,
 ) -> FishingEngine:
@@ -879,6 +883,7 @@ def build_engine(
         refresh_window=refresh_window,
         session_s=session_s,
         preview_s=preview_s,
+        preview_width=preview_width,
         zone=zone,
         lure_left_s=lure_left_s,
     )

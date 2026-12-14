@@ -44,6 +44,7 @@ class LivePicture:
         self._held: tuple[str, float, float, Region] | None = None  # grip, press fx, fy, zone then
         self._named = False  # the pointer is over the zone, so its name shows inside it
         self._resize: str | None = None  # the pending redraw after a resize, if any
+        self.upscale = "pixels"  # how a picture smaller than the canvas is enlarged
         self._image = self.canvas.create_image(0, 0, anchor="nw")
         self._note = self.canvas.create_text(
             WIDTH // 2, HEIGHT // 2, text="No picture yet. Press Start.", fill=MUTED, font=FONT
@@ -61,6 +62,13 @@ class LivePicture:
             return
         self._preview, self._running = preview, running
         self._render()
+
+    def set_upscale(self, upscale: str) -> None:
+        """The preview quality changed how pictures are enlarged: redraw the one shown."""
+        if upscale != self.upscale:
+            self.upscale = upscale
+            self._shown = None
+            self._render()
 
     def sync_zone(self, zone_now: Region) -> None:
         """The bot narrows its zone as it learns where gears land: draw the new one, unless the
@@ -86,7 +94,7 @@ class LivePicture:
         x, y, w, h = image.fit_box(fw, fh, max(cw, 1), max(ch, 1))
         if self._shown != (id(frame), w, h):  # a scan sends the same frame with new marks
             self._shown = (id(frame), w, h)
-            self._photo = image.photo_scaled(frame, w, h)
+            self._photo = image.photo_scaled(frame, w, h, self.upscale)
             self.canvas.itemconfigure(self._image, image=self._photo)
             self.canvas.delete(self._note)
         # zoom rounds down, so the image says how large it really is

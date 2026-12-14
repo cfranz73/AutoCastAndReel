@@ -156,6 +156,7 @@ class FishPage:
             self.alltime[name].configure(text=f"{name}: {value}")
         self.start.configure(state="disabled" if view.running else "normal")
         self.stop.configure(state="normal" if view.running else "disabled")
+        self.picture.set_upscale(self.p.preview_quality.upscale)
         self.picture.sync_zone(self.p.zone)
         self.picture.show(view.preview, view.running)
         self.graph.show(view.trace, self.p.cfg.run.cast_timeout_s)

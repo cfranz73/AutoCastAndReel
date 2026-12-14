@@ -56,10 +56,29 @@ class GameConfig:
 
 
 @dataclass(frozen=True)
+class PreviewQuality:
+    """How the Fish tab's live picture is made: how often, how wide, and how it is enlarged."""
+
+    interval_s: float  # a new picture this often
+    width: int  # pictures wider than this are shrunk first; 0 = the window's own size
+    upscale: str  # enlarging past the picture's size: "pixels" (repeat whole pixels, quick),
+    # "linear" or "cubic" (smooth)
+
+
+# The Setup tab's choices, lowest first. "low" is how the picture was made before 1.12.1.
+PREVIEW_QUALITIES: dict[str, PreviewQuality] = {
+    "low": PreviewQuality(1 / 5, 1280, "pixels"),
+    "better": PreviewQuality(1 / 10, 1920, "linear"),
+    "best": PreviewQuality(1 / 15, 0, "cubic"),
+}
+
+
+@dataclass(frozen=True)
 class VisionConfig:
     match_width: int = 1920
     remember_bdz: bool = False  # start every session with the last Bobber Detection Zone
     bdz: str = ""  # that zone, "left,top,right,bottom" in fractions of the window; "" = none
+    preview_quality: str = "better"  # the Fish tab's live picture: a key of PREVIEW_QUALITIES
 
 
 @dataclass(frozen=True)
@@ -283,6 +302,11 @@ def _validate(path: Path, cfg: Config) -> None:
     check(cfg.game.lure_minutes > 0, "game.lure_minutes", "must be positive")
     v, a = cfg.vision, cfg.audio
     check(v.match_width >= 320, "vision.match_width", "must be at least 320")
+    check(
+        v.preview_quality in PREVIEW_QUALITIES,
+        "vision.preview_quality",
+        "must be one of " + ", ".join(f'"{q}"' for q in PREVIEW_QUALITIES),
+    )
     check(0.0 < a.bite_threshold <= 1.0, "audio.bite_threshold", "must be in (0, 1]")
     check(a.refractory_s >= 0.0, "audio.refractory_s", "must be 0 or positive")
     r = cfg.run

@@ -1174,3 +1174,80 @@ def test_alltime_stats_add_up_across_sessions_and_reset(monkeypatch, tmp_path):
     p._counted = alltime.Totals(2, 1, 0, 1, 20.0)
     p._apply(ev.Stats(0, 4, 2, 1, 3, 50.0))
     assert p.alltime == alltime.Totals(2, 1, 1, 2, 30.0)
+
+
+def test_preview_quality_sets_rate_width_and_smoothness(monkeypatch, tmp_path):
+    """Setup's preview quality (Low, Better, Best) sets how often the live picture comes, how
+    wide it is, and whether enlarging it is smooth or repeats pixels. It is saved, checked in
+    the config file, and a running bot switches to it at once."""
+    import queue
+    import time
+
+    from autocastandreel.config import PREVIEW_QUALITIES, ConfigError, load_config, save_config
+    from autocastandreel.gui import image
+
+    low, better, best = (PREVIEW_QUALITIES[q] for q in ("low", "better", "best"))
+    assert low.interval_s > better.interval_s > best.interval_s
+    assert (low.width, better.width, best.width) == (1280, 1920, 0)
+
+    frame = np.zeros((90, 160, 3), np.uint8)
+    frame[:, ::2] = 255  # stripes: a smooth enlargement makes in-between greys
+    blocky, k = image.scaled(frame, 640, 360, "pixels")
+    assert k == 4 and blocky.shape == frame.shape  # Tk repeats each pixel 4 times
+    smooth, k = image.scaled(frame, 640, 360, "linear")
+    assert k == 1 and smooth.shape == (360, 640, 3)
+    assert ((smooth > 0) & (smooth < 255)).any()
+    small, k = image.scaled(frame, 80, 45, "cubic")  # shrinking is the same for all
+    assert k == 1 and small.shape == (45, 80, 3)
+
+    wide = np.zeros((10, 4000, 3), np.uint8)
+
+    class Grabber(_Pond):
+        def grab(self, box=None):
+            return wide
+
+    for q, expect in ((low, 1280), (better, 1920), (best, 4000)):
+        pond = Grabber()
+        engine = FishingEngine(
+            Config(GameConfig(), VisionConfig(), AudioConfig()), pond.window,
+            capturer=pond, input_device=pond, audio_source=pond, detector=pond, matcher=pond,
+            clock=pond.clock, sleep=pond.sleep, preview_s=q.interval_s, preview_width=q.width,
+        )  # fmt: skip
+        engine._maybe_preview(0.0)
+        assert engine.preview.frame.shape[1] == expect
+
+    monkeypatch.setenv("AUTOCASTANDREEL_HOME", str(tmp_path))
+    ensure_config_file()
+    assert load_config()[0].vision.preview_quality == "better"  # the default
+
+    class Engine:
+        def __init__(self, preview_s, preview_width) -> None:
+            self.zone, self.events = FULL, queue.Queue()
+            self.preview_s, self.preview_width = preview_s, preview_width
+            self.go = False
+
+        def run(self) -> None:
+            while not self.go:
+                time.sleep(0.01)
+
+        def stop(self) -> None:
+            self.go = True
+
+    built: list[Engine] = []
+
+    def build(cfg, window, *, preview_s, preview_width, **_):
+        built.append(Engine(preview_s, preview_width))
+        return built[-1]
+
+    p = Presenter(build_engine=build)
+    p.start(window=None)
+    assert (built[0].preview_s, built[0].preview_width) == (better.interval_s, 1920)
+    p.save_preview_quality("best")  # while it runs
+    assert (built[0].preview_s, built[0].preview_width) == (best.interval_s, 0)
+    assert p.preview_quality == best and load_config()[0].vision.preview_quality == "best"
+    p.shutdown()
+    with pytest.raises(ValueError):
+        p.save_preview_quality("ultra")
+    save_config(replace(p.cfg, vision=replace(p.cfg.vision, preview_quality="ultra")))
+    with pytest.raises(ConfigError, match="preview_quality"):
+        load_config()
