@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from autocastandreel.capture import linux_hyprland
+from autocastandreel.config import PREVIEW_QUALITIES
 from autocastandreel.gui.presenter import Presenter
 
 CHECKLIST = (
@@ -31,6 +32,15 @@ LURE_HINT = (
 )
 
 HELP_WRAP_PX = 420
+PREVIEW_NAMES = {"low": "Low", "better": "Better", "best": "Best"}  # config value -> shown
+PREVIEW_KEYS = {shown: key for key, shown in PREVIEW_NAMES.items()}
+PREVIEW_HELP = (
+    "Low: 5 pictures a second at 1280 px wide. A large preview looks blocky.\n"
+    "Better: 10 a second at 1920 px, smooth when enlarged. About twice the CPU of Low.\n"
+    "Best: 15 a second at the game window's full size, smooth. About 4 to 6 times the CPU of "
+    "Low; on a slow PC it can slow the bot a little.\n\n"
+    "Only the picture changes: the bot finds the bobber in its own frames either way."
+)
 
 
 def background_help(hyprland: bool) -> str:
@@ -147,6 +157,23 @@ class SetupPage:
         self.bdz_note = tb.Label(bdz, text="")
         self.bdz_note.pack(side="left", padx=8)
 
+        preview = tb.Labelframe(
+            f, text="Preview quality (the live picture on the Fish tab)", padding=8
+        )
+        preview.pack(fill="x", pady=4)
+        self.preview_quality = tb.Combobox(
+            preview, values=[PREVIEW_NAMES[q] for q in PREVIEW_QUALITIES], state="readonly",
+            width=8,
+        )  # fmt: skip
+        self.preview_quality.set(PREVIEW_NAMES[presenter.cfg.vision.preview_quality])
+        self.preview_quality.bind("<<ComboboxSelected>>", lambda _e: self._save_preview_quality())
+        self.preview_quality.pack(side="left")
+        preview_help = tb.Label(preview, text="?", bootstyle="inverse-info", padding=(6, 0))
+        preview_help.pack(side="left", padx=8)
+        ToolTip(preview_help, text=PREVIEW_HELP, wraplength=HELP_WRAP_PX)
+        self.preview_note = tb.Label(preview, text="")
+        self.preview_note.pack(side="left")
+
         totals = tb.Labelframe(f, text="All Time Fishing Stats", padding=8)
         totals.pack(fill="x", pady=4)
         tb.Button(
@@ -243,6 +270,11 @@ class SetupPage:
         self.background_note.configure(
             text=f"saved {'on' if on else 'off'}; used from the next Start"
         )
+
+    def _save_preview_quality(self) -> None:
+        name = PREVIEW_KEYS[self.preview_quality.get()]
+        self.p.save_preview_quality(name)
+        self.preview_note.configure(text=f"saved {PREVIEW_NAMES[name]}; used right away")
 
     def _reset_alltime(self) -> None:
         from tkinter import messagebox

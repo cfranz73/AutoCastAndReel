@@ -12,14 +12,20 @@ from loguru import logger
 
 from autocastandreel import alltime
 from autocastandreel.audio import AudioUnavailable
-from autocastandreel.config import Config, format_bdz, load_config, parse_bdz, save_config
+from autocastandreel.config import (
+    PREVIEW_QUALITIES,
+    Config,
+    PreviewQuality,
+    format_bdz,
+    load_config,
+    parse_bdz,
+    save_config,
+)
 from autocastandreel.engine import events as ev
 from autocastandreel.engine.state import State
 from autocastandreel.engine.thread import EngineThread
 from autocastandreel.input import keys
 from autocastandreel.vision.region import FULL, Region
-
-PREVIEW_S = 0.2  # the Fish tab's live picture: five a second
 
 
 def describe(event: ev.Event) -> str:
@@ -181,6 +187,24 @@ class Presenter:
             )
             self.reload()
 
+    @property
+    def preview_quality(self) -> PreviewQuality:
+        """How the Fish tab's live picture is made, from the Setup tab's choice."""
+        return PREVIEW_QUALITIES[self.cfg.vision.preview_quality]
+
+    def save_preview_quality(self, name: str) -> None:
+        """Save the live picture's quality ("low", "better", "best"); a running bot switches to
+        it at once."""
+        if name not in PREVIEW_QUALITIES:
+            raise ValueError(f"unknown preview quality {name!r}")
+        self.reload()
+        if name != self.cfg.vision.preview_quality:
+            save_config(replace(self.cfg, vision=replace(self.cfg.vision, preview_quality=name)))
+            self.reload()
+        if self._thread is not None:
+            engine, q = self._thread.engine, self.preview_quality
+            engine.preview_s, engine.preview_width = q.interval_s, q.width
+
     def save_stop_when_bags_full(self, on: bool) -> None:
         """Whether the bot stops once the bags are full; used from the next Start."""
         self.reload()
@@ -259,7 +283,8 @@ class Presenter:
         self.reload()
         try:
             engine = self._build_engine(
-                self.cfg, window, preview_s=PREVIEW_S, zone=self.limit,
+                self.cfg, window, preview_s=self.preview_quality.interval_s,
+                preview_width=self.preview_quality.width, zone=self.limit,
                 lure_left_s=max(0.0, lure_left_min) * 60,
             )  # fmt: skip
         except Exception as e:

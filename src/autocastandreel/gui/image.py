@@ -36,16 +36,28 @@ def png_base64(png: bytes) -> str:
     return base64.b64encode(png).decode("ascii")
 
 
-def photo_scaled(frame: np.ndarray, w: int, h: int):  # -> tkinter.PhotoImage
-    """`frame` as a Tk image of about w x h. Shrinking is smooth; growing past the frame's own
-    size repeats whole pixels (Tk's zoom), which keeps a maximized window's redraw quick. The
-    image may be a few pixels smaller than asked: ask it for its size."""
-    import tkinter
+UPSCALE = {"linear": cv2.INTER_LINEAR, "cubic": cv2.INTER_CUBIC}
 
+
+def scaled(frame: np.ndarray, w: int, h: int, upscale: str = "pixels") -> tuple[np.ndarray, int]:
+    """`frame` resized for a w x h picture, and the whole-pixel zoom Tk still has to apply.
+    Shrinking is smooth. Growing past the frame's own size either repeats whole pixels (Tk's
+    zoom, "pixels": quick but blocky) or is smooth ("linear", "cubic": one resize to w x h)."""
     k = -(-w // frame.shape[1])  # 1 unless the picture is drawn larger than it came
+    if k > 1 and upscale in UPSCALE:
+        return cv2.resize(frame, (w, h), interpolation=UPSCALE[upscale]), 1
     size = max(1, w // k), max(1, h // k)
     if size != frame.shape[1::-1]:
         frame = cv2.resize(frame, size, interpolation=cv2.INTER_AREA)
+    return frame, k
+
+
+def photo_scaled(frame: np.ndarray, w: int, h: int, upscale: str = "pixels"):  # -> PhotoImage
+    """`frame` as a Tk image of about w x h (see `scaled`). The image may be a few pixels
+    smaller than asked: ask it for its size."""
+    import tkinter
+
+    frame, k = scaled(frame, w, h, upscale)
     small = tkinter.PhotoImage(data=bgr_to_ppm_bytes(frame))
     return small if k == 1 else small.zoom(k)
 

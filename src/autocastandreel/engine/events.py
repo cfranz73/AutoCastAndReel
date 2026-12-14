@@ -40,7 +40,7 @@ class Preview:
     keeps only the newest in `FishingEngine.preview`."""
 
     t: float
-    frame: np.ndarray  # the whole window, <= PREVIEW_WIDTH px wide, BGR
+    frame: np.ndarray  # the whole window, at most the preview quality's width, BGR
     # x, y, w, h in `frame` pixels: the gear being followed, or, while one is looked for, the
     # best match so far; None when there is neither
     box: tuple[int, int, int, int] | None

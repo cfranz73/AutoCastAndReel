@@ -25,6 +25,10 @@ match_width = 1920
 remember_bdz = false
 # The remembered BDZ as left,top,right,bottom fractions of the game window. Written by the app.
 bdz = ""
+# Quality of the live picture on the Fish tab: "low" (5 a second, 1280 px, blocky when large),
+# "better" (10 a second, 1920 px, smooth) or "best" (15 a second, full window size, smooth).
+# Higher uses more CPU. The bot's detection does not use this picture.
+preview_quality = "better"
 
 [audio]
 # The bot hears only the app of the game window you pick (Linux PipeWire, Windows 10 2004+), so
