@@ -1,4 +1,4 @@
-"""Setup tab: prerequisites, keys, time limit, audio settings."""
+"""Setup tab: prerequisites, keys, time limit, all-time stats reset, audio settings."""
 
 from __future__ import annotations
 
@@ -147,6 +147,16 @@ class SetupPage:
         self.bdz_note = tb.Label(bdz, text="")
         self.bdz_note.pack(side="left", padx=8)
 
+        totals = tb.Labelframe(f, text="All Time Fishing Stats", padding=8)
+        totals.pack(fill="x", pady=4)
+        tb.Button(
+            totals, text="Reset all-time stats", command=self._reset_alltime, bootstyle="danger"
+        ).pack(side="left")
+        self.alltime_note = tb.Label(
+            totals, text="Casts, catches, misses, bites and time over every session."
+        )
+        self.alltime_note.pack(side="left", padx=8)
+
         audio = tb.Labelframe(f, text="Audio (what the bot hears)", padding=8)
         audio.pack(fill="x", pady=4)
         self.devices = presenter.audio_devices()
@@ -233,6 +243,21 @@ class SetupPage:
         self.background_note.configure(
             text=f"saved {'on' if on else 'off'}; used from the next Start"
         )
+
+    def _reset_alltime(self) -> None:
+        from tkinter import messagebox
+
+        if not messagebox.askyesno(
+            "Reset All Time Fishing Stats?",
+            "Set all-time Casts, Catches, Missed, Bites and Time back to 0?\n"
+            "This cannot be undone. The current session's counts are not changed.",
+            parent=self.frame,
+            icon="warning",
+        ):
+            self.alltime_note.configure(text="not reset")
+            return
+        self.p.reset_alltime()
+        self.alltime_note.configure(text="reset to 0")
 
     def _save_bite(self) -> None:
         try:

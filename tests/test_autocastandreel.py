@@ -1120,3 +1120,57 @@ def test_stops_when_bags_are_full_only_when_asked():
 
     pond, lines = _fish(BehaviorConfig(), 2, pond=FullPond(full_from=3))
     assert pond.engine.state is not State.STOPPED and pond.engine.stats.catches > 4
+
+
+def test_alltime_stats_add_up_across_sessions_and_reset(monkeypatch, tmp_path):
+    """All Time Fishing Stats add each session's casts, catches, misses, bites and time to the
+    saved totals as Stats events come in, survive a new launch, and go back to 0 on reset. A
+    reset during a session counts only what the session does after it."""
+    import queue
+
+    from autocastandreel import alltime
+    from autocastandreel.engine import events as ev
+
+    class Engine:
+        def __init__(self, stats: list[ev.Stats]) -> None:
+            self.zone, self.events, self._stats = FULL, queue.Queue(), stats
+
+        def run(self) -> None:
+            for s in self._stats:
+                self.events.put(s)
+
+        def stop(self) -> None:
+            pass
+
+    plan: list[list[ev.Stats]] = []
+
+    def build(cfg, window, **_):
+        return Engine(plan.pop(0))
+
+    def session(p: Presenter, *stats: ev.Stats) -> None:
+        plan.append(list(stats))
+        p.start(window=None)
+        p._thread._thread.join(2)
+        p.poll()
+
+    monkeypatch.setenv("AUTOCASTANDREEL_HOME", str(tmp_path))
+    ensure_config_file()
+    p = Presenter(build_engine=build)
+    assert p.alltime == alltime.Totals()
+    session(p, ev.Stats(0, 3, 1, 1, 2, 30.0), ev.Stats(0, 5, 3, 1, 4, 65.0))
+    assert p.alltime == alltime.Totals(5, 3, 1, 4, 65.0)
+    session(p, ev.Stats(0, 2, 1, 0, 1, 3600.0))
+    assert p.alltime == alltime.Totals(7, 4, 1, 5, 3665.0)
+    assert p.poll().alltime.time_text() == "1:01:05"
+    assert Presenter(build_engine=build).alltime == p.alltime  # kept for the next launch
+
+    p.reset_alltime()
+    assert p.alltime == alltime.Totals() and alltime.load() == alltime.Totals()
+    alltime.stats_file().write_text("not json", encoding="utf-8")
+    assert alltime.load() == alltime.Totals()  # a broken file counts as zeros
+
+    # reset mid-session: the first Stats event is counted, then the reset, then the rest
+    p = Presenter(build_engine=build)
+    p._counted = alltime.Totals(2, 1, 0, 1, 20.0)
+    p._apply(ev.Stats(0, 4, 2, 1, 3, 50.0))
+    assert p.alltime == alltime.Totals(2, 1, 1, 2, 30.0)

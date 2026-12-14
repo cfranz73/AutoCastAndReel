@@ -1,4 +1,5 @@
-"""Fish tab: Start/Stop with the cast, catch, miss and bite counts beside them, the state and the
+"""Fish tab: Start/Stop with the cast, catch, miss and bite counts beside them (this session's
+and All Time Fishing Stats below them), the state and the
 last thing the bot did, the live picture of the game with the search zone on it, and the Scores
 graph (the clip scores of the current cast). The full status block and the event log live on the
 Console tab, so the picture gets the whole width."""
@@ -31,6 +32,17 @@ STATUS_CHARS = 30  # the note asks for a fixed width, so a long note never widen
 # The stats line is "casts N, catches N, misses N, bites N, mm:ss" (events.Stats.as_line).
 STATS_RE = re.compile(r"casts (\d+), catches (\d+), misses (\d+), bites (\d+), (\d+:\d+)")
 COUNTERS = ("Casts", "Catches", "Missed", "Bites", "Time")
+SESSION_HEADER = "Current Fishing Session"
+ALLTIME_HEADER = "All Time Fishing Stats"
+COUNTER_FONT = ("TkDefaultFont", 11, "bold")
+
+
+def alltime_values(totals: Any) -> tuple[str, ...]:
+    """The all-time counters' values, in COUNTERS order."""
+    return (
+        str(totals.casts), str(totals.catches), str(totals.misses), str(totals.bites),
+        totals.time_text(),
+    )  # fmt: skip
 
 
 class FishPage:
@@ -60,14 +72,22 @@ class FishPage:
             state="disabled",
         )  # fmt: skip
         self.stop.pack(side="left", padx=6)
+        # Two rows of counters, one grid so their columns line up: this session's, and the
+        # All Time Fishing Stats below them. Each row has its header on the left.
         counters = tb.Frame(top)
         counters.grid(row=0, column=1)  # no sticky: centred in the free space
         self.counters: dict[str, Any] = {}
-        for name in COUNTERS:
-            zero = "00:00" if name == "Time" else "0"
-            label = tb.Label(counters, text=f"{name}: {zero}", font=("TkDefaultFont", 11, "bold"))
-            label.pack(side="left", padx=10)
-            self.counters[name] = label
+        self.alltime: dict[str, Any] = {}
+        rows = ((SESSION_HEADER, self.counters, "primary"), (ALLTIME_HEADER, self.alltime, "info"))
+        for row, (header, labels, style) in enumerate(rows):
+            tb.Label(counters, text=f"{header}:", bootstyle=style, font=COUNTER_FONT).grid(
+                row=row, column=0, sticky="w", padx=(0, 6)
+            )
+            for col, name in enumerate(COUNTERS, start=1):
+                zero = "00:00" if name == "Time" else "0"
+                label = tb.Label(counters, text=f"{name}: {zero}", font=COUNTER_FONT)
+                label.grid(row=row, column=col, sticky="w", padx=10)
+                labels[name] = label
         self.blockers = tb.Label(top, text="", bootstyle="warning")
         self.blockers.grid(row=0, column=2, sticky="e", padx=(6, 0))
         # Second bar: the state badge and what the bot just did (also on the Console tab).
@@ -132,6 +152,8 @@ class FishPage:
         if m:
             for name, value in zip(COUNTERS, m.groups(), strict=False):
                 self.counters[name].configure(text=f"{name}: {value}")
+        for name, value in zip(COUNTERS, alltime_values(view.alltime), strict=True):
+            self.alltime[name].configure(text=f"{name}: {value}")
         self.start.configure(state="disabled" if view.running else "normal")
         self.stop.configure(state="normal" if view.running else "disabled")
         self.picture.sync_zone(self.p.zone)

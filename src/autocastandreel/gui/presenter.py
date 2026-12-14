@@ -10,6 +10,7 @@ from typing import Any
 
 from loguru import logger
 
+from autocastandreel import alltime
 from autocastandreel.audio import AudioUnavailable
 from autocastandreel.config import Config, format_bdz, load_config, parse_bdz, save_config
 from autocastandreel.engine import events as ev
@@ -92,6 +93,7 @@ class View:
     did: str
     next: str
     stats: str
+    alltime: alltime.Totals  # All Time Fishing Stats, this session included
     preview: ev.Preview | None  # the newest live picture; None before the first
     running: bool
     new_lines: list[str] = field(default_factory=list)
@@ -117,6 +119,10 @@ class Presenter:
         self.did = "Not started"
         self.next = "Press Start when the game is at the water"
         self.stats = ev.Stats(0.0).as_line()
+        # All Time Fishing Stats: the saved totals, kept up to date with each Stats event of the
+        # running session. `_counted` is the part of this session already added to them.
+        self.alltime: alltime.Totals = alltime.load()
+        self._counted = alltime.Totals()
         self.preview: ev.Preview | None = None
         self._before_pause: tuple[str, str, str] | None = None
         self.trace = ScoreTrace()
@@ -260,6 +266,7 @@ class Presenter:
             self._failures.put(f"Cannot start: {e}")
             return
         self._thread = EngineThread(engine)
+        self._counted = alltime.Totals()  # a new session: nothing of it counted yet
         self._thread.start()
         self.zone = self.limit  # a new session learns the zone from scratch
         self.state = State.IDLE.name
@@ -276,9 +283,25 @@ class Presenter:
         if self._thread is not None:
             self._thread.engine.set_zone(zone)
 
+    def reset_alltime(self) -> None:
+        """Set the All Time Fishing Stats to zero. A running session counts on from here."""
+        self.alltime = alltime.Totals()
+        alltime.save(self.alltime)
+
+    def _count(self, stats: ev.Stats) -> None:
+        """Add what the session did since the last count to the all-time totals, and save."""
+        now = alltime.Totals.of(stats)
+        if now != self._counted:
+            self.alltime = self.alltime + (now - self._counted)
+            self._counted = now
+            alltime.save(self.alltime)
+
     def shutdown(self) -> None:
         if self._thread is not None:
             self._thread.stop(timeout=3.0)
+            stats = getattr(self._thread.engine, "stats", None)  # the window is closing: no
+            if isinstance(stats, ev.Stats):  # more polls, so count the session's end here
+                self._count(stats)
             self._thread = None
 
     def poll(self) -> View:
@@ -312,8 +335,8 @@ class Presenter:
             except queue.Empty:
                 break
         return View(
-            self.state, self.did, self.next, self.stats, self.preview, self.running,
-            lines, self.trace,
+            self.state, self.did, self.next, self.stats, self.alltime, self.preview,
+            self.running, lines, self.trace,
         )  # fmt: skip
 
     def _add_scores(self, event: ev.Scores) -> None:
@@ -337,6 +360,7 @@ class Presenter:
                 self.trace.version += 1
             case ev.Stats():
                 self.stats = event.as_line()
+                self._count(event)
             case ev.Paused(reason=reason):
                 self._before_pause = (self.state, self.did, self.next)
                 self.state, self.did, self.next = State.PAUSED.name, f"Paused: {reason}", "Waiting"
